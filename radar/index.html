@@ -1,5 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/png" sizes="16x16" href="campaign-pink-16.png">
-<link rel="icon" type="image/png" sizes="32x32" href="campaign-pink-32.png">
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/png" sizes="64x64" href="radar-eyes-64.png">
 <title>糯宝活动档案</title><style>
 body{font-family:system-ui,sans-serif;color:#22304a;background:#f5f6fa;margin:0;padding:20px}main{max-width:1200px;margin:auto}button{cursor:pointer;padding:9px 12px;border:1px solid #d2d9e3;border-radius:10px;background:white}a{color:#3268b2}
 </style><meta name="robots" content="noindex,nofollow">
@@ -41,6 +40,9 @@ body main .sa-cover{object-fit:contain;background:#f2f3f1}
 
 
 body main .sa-card .sa-scope{font-size:13px;line-height:1.7;margin-top:9px;color:#166651}
+
+body{background:#f6f8fb!important;color:#182743}
+@media(min-width:881px){body{--rail:239px}}
 
 </style>
 <div id="lib"></div>
@@ -372,8 +374,324 @@ dialog>img.native{max-height:none;max-width:none;cursor:zoom-out}
 @media(min-width:800px){.archiveStats .achieve:has(>div:nth-child(4)){grid-template-columns:repeat(4,1fr)}}
 .moreMetrics{margin:-1px 0 18px;font-size:13px;color:var(--muted)}.moreMetrics>summary{cursor:pointer;display:list-item;width:fit-content}.moreMetrics .statChoices{margin-top:12px}.statNav a.chosen{font-weight:650}
 @media(max-width:650px){.statNav{white-space:normal;overflow:visible;justify-content:flex-start}.statNav a{flex-shrink:0}}
+/* Radar · shell */
+:host{--ink:#182743;--muted:#66758a;--line:#e2e7ef;--smoke:#f2f5f9;--pine:#2858ab;--mist:#eaf0fc;--rad:15px;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+.visuallyHidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:focus-visible{outline-color:#4878c8}
+a:hover{color:#123f90}
+button,select,input,.search{border-color:var(--line);color:inherit}
+button:hover,select:hover{border-color:#b8c9e3;color:var(--pine)}
+.search svg{color:#7789a2;flex:none;width:16px}
+.search:focus-within{border-color:#91b1e5;box-shadow:0 0 0 3px var(--mist)}
+.brand{height:79px;padding:0 2px;gap:8px}
+.brand a{display:flex;align-items:center;width:auto;gap:7px}
+.brand .radarFace{width:36px;max-width:none}
+.brand a img:last-child{width:70px;max-width:none}
+.brand b{font-size:12px;font-weight:560;color:#53657c;border-left:0;padding:2px 0 0;letter-spacing:.02em}
+.brand .quiet{padding:5px}
+aside{padding:0 14px}
+aside .search{background:#f3f5f9;border:1px solid #eff2f7;margin:0 0 15px;border-radius:10px}
+aside .search input{padding:8px 0}
+aside input::placeholder,.resultTools input::placeholder{color:#75849a}
+.navline{border-radius:10px;margin:3px 0;padding:0 12px}
+.navline a{color:#40516a;font-weight:500;padding:10px 0;gap:12px}
+.navline a span{font-size:14px}
+.navline svg,.navline small{color:#798ba3}
+.navline svg{stroke-width:1.75}
+.navline small{font-size:12px}
+.navline:hover{background:#f4f6fa}
+.navline.on{background:#e8effe}
+.navline.on a,.navline.on a svg,.navline.on small{color:#204fad;font-weight:650}
+.navtag{margin:23px 12px 8px;color:#728298;letter-spacing:.08em}
+.sub .navline a span{font-size:13px}
+.foot .dataBtn{color:#465b77;background:var(--smoke)}
+.bar{background:#ffffffea;border-color:var(--line);height:57px;padding-inline:max(var(--gap),calc((100% - 1270px)/2 + var(--gap)))}
+.bar a,.bar svg,.quiet,.bar .stampDate,.row .reportGate{color:#64748c}
+.bar .share{border-radius:9px}
+.bar .stampDate{font-weight:440}
+.bar strong{font-weight:600}
+.viewtitle h1,.resultDetailHeading h1{font-size:28px;font-weight:700;letter-spacing:-.028em}
+.viewtitle{margin-bottom:19px}
+.viewtitle .reportGate,.resultTrail .reportGate{border-radius:9px;color:#485c77;padding:8px 12px;box-shadow:0 1px 2px #0b203609}
+.resultTitle>span{color:var(--muted);align-self:center;margin:5px 0 0 3px;font-size:13px}
+.resultTitle>span:before{content:'';display:inline-block;width:1px;height:12px;background:#d3dbe7;margin:0 13px 0 0;vertical-align:-1px}
+@media (max-height:780px){.navtag{margin-top:15px}.navline a{padding:7.5px 0}.brand{height:65px}}
+@media (max-width:880px){.bar{height:51px}.wrap{padding-top:20px}.viewtitle h1,.resultDetailHeading h1{font-size:24px}.brand{height:66px}}
+/* Featured project. The original poster is cropped to the illustration only. */
+.featureX{--paper:#fff4df;isolation:isolate;position:relative;border-radius:20px;overflow:hidden;background:var(--paper);color:#482921;box-shadow:0 2px 4px #55381c08,0 7px 23px #51270004}
+.featureX:after{content:'';position:absolute;pointer-events:none;inset:0;border:1px solid #64371913;border-radius:inherit}
+.featureArt,.featureArt:after{position:absolute;inset:0}
+.featureArt{left:40%;overflow:hidden;z-index:-1}
+.featureArt>img{position:absolute;top:-53%;height:232%;width:100%;object-position:center 46%;object-fit:cover}
+.featureArt:after{content:'';background:linear-gradient(90deg,var(--paper),#fff4dfe6 6%,#fff4df00 29%),linear-gradient(0deg,#421c0e44,transparent 28%)}
+.featureCopy{padding:clamp(24px,2.55cqw,35px) clamp(25px,3.3cqw,44px);width:51%;display:flex;align-items:start;flex-direction:column}
+.festLine,.livePill,.festLinks,.festLinks a,.festIssues span,.festIssues a,.festFacts,.festFacts>span{display:flex;align-items:center}
+.festLine{font-size:12.5px;gap:12px;color:#825a41}
+.livePill{gap:6px;color:#75351c;background:#ffe6c3;font-size:12px;font-weight:620;padding:4px 10px;border-radius:99px}
+.livePill.now{background:#f8dfc7;color:#8b321b}
+.livePill:before{content:'';width:6px;height:6px;border-radius:50%;background:#b44325}
+.featureCopy h2{font-size:clamp(31px,3.6cqw,44px);letter-spacing:.04em;font-weight:750;color:#5c251e;font-family:"Songti SC","Noto Serif CJK SC","Source Han Serif SC","STSong",serif;margin:10px 0 14px}
+.goldStar{color:#c38a3b;font:20px Georgia,serif;align-self:start;margin-top:5px;position:relative}
+.goldStar:after{content:'✦';font-size:11px;position:absolute;top:14px;left:16px}
+.festFacts{gap:0;margin-bottom:23px}
+.festFacts>span{align-items:flex-start;flex-direction:column;font-size:12.5px;color:#825a41;gap:3px}
+.festFacts b{line-height:1.15;letter-spacing:-.035em;font-size:clamp(22px,2.4cqw,28px);color:#482921;font-weight:610}
+.festFacts>span+span{padding-left:clamp(15px,2.6cqw,35px);margin-left:clamp(15px,2.6cqw,35px);position:relative}
+.festFacts>span+span:before{content:'';width:1px;height:64%;background:#d5bda27a;position:absolute;top:20%;left:0}
+.festLinks{gap:23px}
+.festLinks a{gap:4px;color:#754332;font-size:13px;font-weight:560}
+.festLinks .festButton{background:#783325;border:none;color:#fffaf0;padding:9px 17px;gap:12px;border-radius:10px}
+.festLinks .festButton:hover{background:#572219;box-shadow:0 4px 12px #57221930}
+.festLinks svg,.festIssues svg{height:15px;width:15px}
+.festIssues{position:absolute;right:20px;bottom:18px}
+.festIssues span{background:#fffaf0ee;box-shadow:0 2px 8px #6d371524;backdrop-filter:blur(9px);border-radius:12px;padding:3px}
+.festIssues a{position:relative;justify-content:center;gap:7px;font-size:12px;color:#714333;padding:6px 13px;border-radius:9px}
+.festIssues a+a:before{content:'';position:absolute;left:0;height:12px;width:1px;background:#9f694b40}
+.festIssues a:hover{background:#f2e0c4}
+.festIssues b{font-size:14px;color:#4a281d}
+.featureX a:focus-visible{outline-color:#9c3725}
+/* Index */
+.resultTools,.resultTabs,.resultActions,.modeSwitch,.orderBox{display:flex;align-items:center}
+.resultTools{justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 15px}
+.resultTabs{gap:5px}
+.resultTabs button,.modeSwitch button{border:0;color:#627289;background:transparent;border-radius:9px;font-size:13.5px;font-weight:550;white-space:nowrap;line-height:1.45;padding:8px 14px}
+.resultTabs button:hover,.modeSwitch button:hover{background:#e8eef9;color:var(--pine)}
+.resultTabs button[aria-pressed=true]{background:#1a2d4b;color:white}
+.resultActions{gap:10px}
+.resultActions .search,.orderBox,.modeSwitch{background:white;border:1px solid var(--line);border-radius:10px;height:37px;font-size:13px}
+.resultActions .search{padding:0 11px;max-width:184px;gap:8px}
+.resultActions input{color:var(--ink);min-width:0}
+.orderBox{position:relative;color:#485a72}
+.orderBox svg{position:absolute;left:11px;pointer-events:none;width:16px}
+.orderBox select{padding:0 10px 0 33px;height:100%;cursor:pointer;border:none;background:none;color:inherit;appearance:none;font-size:13px}
+.orderBox:hover,.resultActions .search:hover{border-color:#c4d3ed}
+.modeSwitch{padding:3px;gap:2px}
+.modeSwitch button{padding:0;width:32px;height:29px;border-radius:7px}
+.modeSwitch svg{width:16px}
+.modeSwitch button[aria-pressed=true]{background:#e9effb;color:#234f9d}
+.resultList.rows,.resultList.cards .resultRow,.roundPanel{box-shadow:0 1px 3px #0a254206;background:#fff;border-radius:var(--rad);border:1px solid var(--line)}
+.resultLabels,.resultRow{display:grid;grid-template-columns:minmax(200px,1.05fr) minmax(395px,1.45fr) 84px;align-items:center;gap:14px}
+.resultLabels{padding:12px 22px;color:#697b94;font-size:12px;background:#f9fafdfc;border-radius:var(--rad) var(--rad) 0 0;border-bottom:1px solid #e9edf3}
+.resultLabels span:last-child{margin-right:16px;text-align:center}
+.resultList.rows .stage{border:0;border-radius:0;background:none;box-shadow:none}
+.resultList.rows .stage+.stage{border-top:1px solid #ebeff4}
+.resultRow{position:relative;padding:19px 22px;color:inherit;transition:background .16s,box-shadow .16s}
+.resultList.rows .stage:last-child{border-radius:0 0 var(--rad) var(--rad)}
+.resultList.rows .stage:hover{background:#f7faff;color:inherit}
+.resultRow:hover h3,.resultRow:hover .resultEnd svg{color:var(--pine)}
+.leadResult,.resultEnd{display:flex;align-items:center;min-width:0;gap:16px}
+.leadResult h3{font-size:16px;font-weight:650;letter-spacing:-.012em;line-height:1.4}
+.leadResult small{display:block;line-height:1.4;margin-top:5px;letter-spacing:.005em}
+.chapterArt{display:block;flex:none;position:relative;width:65px;aspect-ratio:1.27;border-radius:11px;box-shadow:inset 0 1px 1px #ffffff26;overflow:hidden}
+.chapterArt svg{width:100%;height:100%;display:block;stroke:none;fill:none}
+.rowStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.statItem,.statItem strong{display:block;line-height:1.3}
+.statItem strong{font-size:20px;font-weight:590;color:#24334a;letter-spacing:-.025em}
+.statItem>small{display:block;margin-top:4px}
+.statItem strong small{font-size:12px;font-weight:440;margin-left:3px}
+.resultEnd{font-size:13px;color:#63758c;justify-content:flex-end;gap:22px}
+.resultEnd svg{width:16px;color:#96a3b6}
+.resultList.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.resultList.cards .resultLabels{display:none}
+.cards .resultRow{display:grid;grid-template-columns:1fr auto;gap:18px 6px;padding:19px;align-content:space-between}
+.cards .chapterArt{width:51px}
+.cards .leadResult{gap:11px}
+.cards .rowStats{grid-column:1/-1;grid-row:2;border-top:1px solid var(--line);padding-top:14px;gap:7px}
+.cards .resultEnd{gap:0}
+.cards .resultEnd svg{display:none}
+.cards .leadResult h3{font-size:15px}
+.cards .statItem strong{font-size:18px}
+.cards .leadResult small,.cards .statItem>small{font-size:11.5px}
+.resultList.cards .resultRow:hover{border-color:#b6cce7;box-shadow:0 5px 15px #172e530a}
+.resultEmpty{display:flex;min-height:200px;align-items:center;justify-content:center;gap:12px;grid-column:1/-1;color:var(--muted)}
+/* Results detail */
+.resultTrail{margin:0 0 21px}
+.resultDetailHeading,.resultDetailHeading a,.backResults,.roundIntro{display:flex;align-items:center}
+.resultDetailHeading{margin:14px 0 24px;gap:14px}
+.resultDetailHeading small{display:block;margin-top:3px}
+.resultDetailHeading a,.backResults{gap:5px;font-weight:550;font-size:13px}
+.resultDetailHeading a{margin-left:auto;white-space:nowrap}
+.roundPanel{padding:23px 25px;margin:20px 0}
+.roundIntro{justify-content:space-between;gap:5px;flex-wrap:wrap}
+.roundIntro span,.roundPanel p{font-size:12px;color:var(--muted)}
+.roundTable{margin:14px 0 12px}
+.roundTable>div{display:grid;grid-template-columns:1.35fr 1.65fr repeat(3,1fr) .75fr;align-items:center;gap:12px;font-size:14px;border-bottom:1px solid #e9edf4;padding:11px 0;text-align:right}
+.roundTable .roundHead{font-size:12px;color:var(--muted)}
+.roundTable>div>:nth-child(-n+2){text-align:left;display:flex;align-items:center;gap:12px}
+.oneRound a{font-size:13px;font-weight:560;color:var(--ink)}
+.oneRound a:hover{color:var(--pine)}
+.oneRound a:nth-child(2) strong{width:2ch;text-align:right;font-size:16px}
+.oneRound a:nth-child(2) i{display:block;height:7px;flex:1;background:#edf1f6;border-radius:10px}
+.oneRound a:nth-child(2) b{display:block;height:100%;background:#3971bf;border-radius:10px}
+.oneRound a:last-child{font-size:12px;color:var(--pine)}
+.oneRound a:last-child svg{width:13px}
+.miniCrop{position:relative;overflow:hidden;border-radius:7px;display:block;width:57px;aspect-ratio:1.7}
+.miniCrop img{position:absolute;top:-65%;height:250%;width:100%;object-fit:cover;object-position:center 46%}
+.stageInside>.achieve>div{background:#f5f8fc;border-radius:12px;padding:16px}
+.stageInside>.achieve span{color:#526782}
+.stageInside>.achieve strong{font-size:25px;letter-spacing:-.02em}
+.stageInside>.achieve strong small{margin-left:2px}
+.stageInside .milestones>div{border:0;position:relative;padding:12px 0 14px 20px}
+.stageInside .milestones>div:before{content:'';position:absolute;top:20px;left:1px;width:7px;height:7px;background:#4e7aca;box-shadow:0 0 0 3px #e5edfc;border-radius:50%;z-index:1}
+.stageInside .milestones>div:not(:last-child):after{content:'';position:absolute;left:4px;top:20px;bottom:-20px;border-left:1px solid #dce5f3}
+.stageInside .milestones time{color:var(--muted);white-space:nowrap}
+.stageInside .milestones p{color:#60748b}
+.trailHeading{margin:25px 0 8px;font-size:17px}
 
-</style><div class="shade"></div><aside><div class="brand"><a href="#directory"><img src="pophie-wordmark.png" alt="pophie"></a><b>活动档案</b><button class="quiet right" id="shut" aria-label="收起目录"></button></div><label class="search"><input aria-label="搜索目录" type="search" placeholder="搜索目录" id="find"></label><nav aria-label="活动目录"></nav><div class="foot">资料更新于 2026 年 12 月 14 日</div></aside>
+/* Narrow laptops and phones */
+@container page (max-width:1035px){
+ .resultList.cards{grid-template-columns:1fr 1fr}
+ .resultTabs button{padding-inline:10px}
+ .resultTabs{gap:2px}.resultActions .search{max-width:148px}
+ .resultActions{gap:7px}.resultLabels,.resultRow{grid-template-columns:minmax(188px,1fr) minmax(340px,1.35fr) 72px;padding-inline:16px}
+ .leadResult{gap:12px}.chapterArt{width:54px}.resultEnd{gap:13px}.statItem strong{font-size:18px}
+}
+@container page (max-width:820px){
+ .featureCopy{width:56%}.featureArt{left:41%}
+ .featureArt:after{background:linear-gradient(90deg,var(--paper),#fff4df00 27%)}
+ .festIssues{right:12px;bottom:12px}.festIssues a{padding:5px 10px}
+ .resultTools{align-items:stretch;flex-direction:column;gap:13px;margin:20px 0 12px}
+ .resultTabs{gap:5px}.resultTabs button{padding-inline:14px}
+ .resultActions .search{flex:1;max-width:none;min-width:0}
+ .resultList.rows .resultRow{grid-template-columns:1fr auto;gap:16px 7px;padding:17px 19px}
+ .resultLabels{display:none}
+ .resultList.rows .rowStats{grid-column:1/-1;grid-row:2}
+ .resultList.rows .statItem strong,.resultList.rows .statItem>small{display:inline-block;vertical-align:baseline}
+ .resultList.rows .statItem strong small{display:none}
+ .resultList.rows .statItem>small{margin-left:6px}
+ .resultList.rows .stage:first-of-type{border-radius:var(--rad) var(--rad) 0 0}
+ .roundPanel{padding:16px}.resultDetailHeading h1{font-size:22px}
+ .resultDetailHeading .chapterArt{width:55px}
+ .stageInside>.achieve>div{padding:13px}
+}
+@container page (max-width:655px){
+ .resultList.cards{grid-template-columns:1fr}
+ .featureX{border-radius:15px}
+ .featureArt{left:0;width:100%;height:auto;aspect-ratio:2.04;bottom:auto}
+ .featureArt:after{background:linear-gradient(0deg,var(--paper),#fff4df00 18%)}
+ .featureCopy{width:100%;padding:calc(49cqw - 2px) 18px 15px;display:grid;grid-template-columns:1fr auto;gap:12px 8px;align-items:center}
+ .festLine{grid-column:1/-1;font-size:11.5px;gap:8px}
+ .featureCopy h2{font-size:27px;line-height:1.2;letter-spacing:.015em;grid-column:1;grid-row:2;margin:0}
+ .livePill{font-size:11px;padding:3px 8px}
+ .goldStar{font-size:13px;margin-top:1px}.goldStar:after{top:9px;left:10px;font-size:9px}
+ .festFacts{grid-row:3;grid-column:1/-1;width:100%;margin:0}
+ .festFacts>span{font-size:12px;flex:1}
+ .festFacts b{font-size:21px}
+ .festFacts>span+span{margin-left:0;padding-left:5cqw}
+ .festLinks{grid-column:2;grid-row:2;gap:0}.festLinks>a+a{display:none}
+ .festLinks .festButton{padding:7px 12px;gap:6px;font-size:12px}
+ .festIssues{position:static;padding:0 16px 14px}
+ .festIssues span{box-shadow:none;background:#fffaf1b8;border:1px solid #a05d2c28;border-radius:9px}
+ .festIssues a{flex:1;padding:4px 0;gap:5px}
+ .resultTabs{gap:1px;justify-content:space-between}
+ .resultTabs button{font-size:clamp(11.5px,3.4cqw,13px);padding:8px clamp(6px,2.5cqw,12px)}
+ .orderBox select{font-size:12px;padding:0 9px 0 27px}.orderBox svg{width:14px;left:8px}
+ .resultActions .search{padding-inline:9px;font-size:12px;gap:5px}
+ .resultActions .search input{width:0;flex:1}
+ .resultList.rows .statItem strong,.resultList.rows .statItem>small{display:block}
+ .resultList.rows .statItem strong small{display:inline}
+ .resultList.rows .statItem>small{margin-left:0;font-size:11.5px}
+ .resultList.rows .resultRow{padding:16px 15px;gap:12px 5px}
+ .resultEnd{gap:5px;font-size:12px}.leadResult{gap:11px}.leadResult h3{font-size:15px}
+ .chapterArt{width:47px;border-radius:9px}
+ .leadResult small{font-size:11px;margin-top:3px}
+ .resultList .rowStats{gap:7px;grid-template-columns:1.18fr 1fr 1fr}
+ .statItem strong{font-size:18px}
+ .statItem strong small{font-size:10px;margin-left:1px}
+ .resultTitle{gap:3px;margin-bottom:14px}.resultTitle>span{font-size:11.5px}
+ .resultTitle>span:before{margin-right:7px;margin-left:3px}
+ .viewtitle .reportGate,.resultTrail .reportGate{padding:6px 8px;font-size:11px}
+ .roundPanel{padding:13px}.roundIntro{display:grid;gap:6px}
+ .resultDetailHeading{gap:10px}.resultDetailHeading h1{font-size:18px}
+ .resultDetailHeading .chapterArt,.miniCrop,.oneRound a:nth-child(2) i{display:none}
+ .resultDetailHeading a,.backResults{font-size:12px}.resultDetailHeading a svg{width:14px}
+ .roundTable>div{grid-template-columns:1.1fr 1fr 1fr .9fr .8fr 1fr;font-size:13px;gap:4px}
+ .roundTable .roundHead,.roundPanel p,.roundIntro span{font-size:11.5px}
+ .roundTable .roundHead>span:nth-child(2),.oneRound a:nth-child(2){justify-content:flex-end}
+ .oneRound a:last-child{font-size:11px;letter-spacing:0}
+ .oneRound a:last-child svg{width:12px}
+ .stageInside>.achieve strong{font-size:21px}
+ .stageInside .milestones>div{display:grid;grid-template-columns:1fr auto;gap:4px}
+ .stageInside .milestones>div>div{grid-row:2;grid-column:1/-1}
+ .stageInside .milestones>div a{grid-column:2;grid-row:1}
+}
+@container page (max-width:350px){
+ .resultTitle>span{display:none}
+ .statItem strong,.cards .statItem strong{font-size:16px}.resultList.rows .statItem>small{font-size:11px}
+ .modeSwitch button{width:26px}.resultActions{gap:5px}.resultTools .search svg{display:none}
+ .resultRow .chapterArt{width:39px}
+ .resultList.rows .resultRow,.cards .resultRow{padding:14px 10px}
+ .leadResult h3,.cards .leadResult h3{font-size:14px}.resultEnd svg{display:none}
+ .roundTable .roundHead{font-size:10px}.roundTable .roundHead>span,.oneRound a{white-space:nowrap}.oneRound a:last-child svg{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* Data views share the same selected state as the directory. */
+.modeSwitch [aria-pressed=true] svg{fill:none;color:var(--pine)}
+.modeSwitch [aria-pressed=true]{box-shadow:0 1px 2px #213b700b}
+.smallMark .chapterArt{width:48px;border-radius:9px}
+.statNav{display:flex;gap:clamp(2px,.75cqw,12px);flex-wrap:nowrap;justify-content:space-between;overflow:auto;scrollbar-width:thin;scrollbar-color:#cbd7e7 transparent}
+.statNav a{font-size:13.5px;gap:6px;padding:10px clamp(5px,.78cqw,13px);color:#596f88;flex-shrink:0}
+.statNav a>svg{width:13px;height:13px;display:inline}
+.statNav .chosen{color:var(--pine)}
+.statChoice.current,.issuesBar a.chosen{background:#edf3ff;color:#224e9a;border-color:#a0bbe9}
+.issuesBar a:hover,.issuesBar a.chosen:hover,.readout .insightBand{background:#eaf0fa}
+.issuesBar small,.statsFoot,.chartnote{color:#64738a}
+.pulse>a:hover,.statChoice:hover,.readout .paper:hover{border-color:#aac2e6}
+.interval{background:#e7ecf5}
+.interval a{color:#425a77}
+.interval .modeOn{color:#254d99}
+.plotHead b,.reportroll .calendarDot{background:#eaf1fc;color:#264f97}
+.plotBox{box-shadow:0 1px 4px #10295105}
+.plot{margin-top:38px}
+.columns{background-image:linear-gradient(#e7edf5 1px,transparent 1px)}
+.dayMark:not(.gapDay) i{background:linear-gradient(#a0c3ed,#c2d9f4)}
+.dayMark.marked:not(.gapDay) i{background:linear-gradient(#3e76cf,#3164b8)}
+.dayMark[style*="--negative:1"]:not(.gapDay) i{background:#dc8175}
+.dayMark.marked[style*="--negative:1"]:not(.gapDay) i{background:#ba4130}
+.dayMark .dayAmount{position:absolute;font-weight:560;font-size:12px;left:50%;bottom:calc(var(--bar) + 4px);transform:translateX(-50%);color:#5b7395}
+.dayMark.marked .dayAmount{color:#204b92;font-weight:650}
+.weekTicks{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}
+.tickdates,.pulse .tinyline{color:#537cbc}
+.readout .reportmatrix th,.matrix th{background:#f3f6fb;color:#546982}
+.readout .reportmatrix td:nth-child(2){font-variant-numeric:tabular-nums}
+.reportroll>a>svg{color:#91a2b9}
+.issuesBar a.chosen small{color:#2d559b}
+@container page (max-width:930px){.statNav{justify-content:flex-start;gap:8px}.statNav a{font-size:13px}}
+@container page (max-width:655px){
+ .plot{gap:6px;margin-top:29px;height:155px}
+ .ticks{width:35px;flex-shrink:0}.tickdates{margin-left:41px}
+ .tickdates,.ticks small,.dayMark .dayAmount{font-size:10px}
+ .statNav a{padding:8px 5px}.statNav{gap:6px}
+ .plotHead h3{font-size:14px}.plotHead b{font-size:12px}
+ .dayMark .dayAmount.longNum{display:none}
+ .smallMark .chapterArt{width:41px}
+}
+@container page (max-width:350px){.dayMark .dayAmount{font-size:9px}.tickdates span:nth-child(even){visibility:hidden}.tickdates span:last-child{visibility:visible}}
+
+/* Preserve a clear area around the face and keep poster typography outside the art crop. */
+@container page (min-width:656px){
+ .featureArt>img{height:239%;top:-57.6%}
+}
+@container page (min-width:656px) and (max-width:1020px){
+ .festIssues{left:clamp(25px,3.3cqw,44px);bottom:18px;right:auto}
+ .festIssues span{box-shadow:none;background:#fffaf08c;border:1px solid #a05d2c26}
+ .festIssues a{padding:4px 14px}
+ .featureCopy{padding-bottom:69px}
+ .featureCopy h2{margin:8px 0 11px}
+ .festFacts{margin-bottom:18px}
+ .featureArt{left:39%}
+}
+@container page (max-width:655px){
+ .featureArt>img{height:239%;top:-57.6%}
+ .festLinks .festButton{min-height:35px}
+ .festIssues a{min-height:34px}
+}
+@container page (min-width:820px) and (max-width:910px){
+ .resultTabs button{padding-inline:7px;font-size:13px}
+ .resultActions .search{max-width:132px}
+}
+
+</style><div class="shade"></div><aside><div class="brand"><a href="#directory" aria-label="pophie 工作总览"><img class="radarFace" src="radar-eyes-64.png" alt=""><img src="pophie-wordmark.png" alt="pophie"></a><b>活动档案</b><button class="quiet right" id="shut" aria-label="收起目录"></button></div><label class="search"><input aria-label="搜索目录" type="search" placeholder="搜索目录" id="find"></label><nav aria-label="活动目录"></nav><div class="foot">资料更新于 2026 年 12 月 14 日</div></aside>
 <div class="bar"></div><div class="wrap"></div><dialog><div class="row"><b></b><button class="quiet right">关闭</button></div><img alt="预览"></dialog></template>
 <script>
 
@@ -790,7 +1108,7 @@ const manageReport=()=>sourceMode?'<small>内审版</small>':`${reports?.asOf&&r
 function archiveMenu(){
  const term=q('#find').value.trim().toLowerCase(),match=s=>s.toLowerCase().includes(term)
  const main=statPages.filter(([k,n])=>match(n+k+'数据进展')).map(([k,n,i])=>line('#'+k,n,i,k==='weekly'?weeks().length:k==='daily'?logs().length:'')).join('')
- const pinned=[cats[0],hall,stories],pin=pinned.filter(c=>match(c.name+c.id+(c===cats[0]?' christmas 故事 穿搭 ootd 来信':''))).map(c=>line(to(c),c.name,types[cats.indexOf(c)],c===hall?'9 组':c===stories?'25 组':'16 条')).join('')
+ const pinned=[cats[0],hall,stories],pin=pinned.filter(c=>match(c.name+c.id+(c===cats[0]?' christmas 故事 穿搭 ootd 来信':''))).map(c=>line(to(c),c.name,types[cats.indexOf(c)],c===hall?'9 组':c===stories?'25 组':cats[0].records.length+' 条')).join('')
  const navGroup=(n,id,label,iconName,data)=>{
   const l=data.filter(x=>match(x[1]+x[0]+label))
   if(!l.length&&!match(label))return ''
@@ -808,7 +1126,7 @@ ${['<path d="m80 30 4 9 10 1-8 7 2 10-8-5-9 5 2-10-7-7 10-1Z" fill="currentColor
 '<path d="M75 62q-8-24 14-31l5 8q-17 4-10 23m-5-6Q59 54 57 37q16-2 22 19ZM58 62C14 54 7 138 61 127m42-65c41-6 45 76-4 65"/><ellipse cx="79" cy="94" rx="37" ry="38"/><path d="m53 91 12-13 6 14zM89 92l6-14 11 13zM55 102l14 6 4-4 12 1 4 4 13-7q-21 32-47 0Z" fill="currentColor" stroke="none"/>',
 '<g transform="rotate(-10 80 81)"><rect x="29" y="54" width="98" height="72" rx="7"/><path d="m30 60 49 36 47-36M32 122l32-37m59 37L93 85M64 45q-6-18 11-6 14-16 13 0-1 7-10 10ZM44 113h16m-16 6h10"/><circle cx="78" cy="93" r="10" fill="currentColor"/></g>'][i]}</g></svg>`
 function showcase(){
- return '<div class="showcase">'+[['圣诞陪伴','征集中','16','条投稿','三期 · 12 月 17 日截止',base],['万圣节','已归档','9','组作品','8 位作者 · 晒图话题 339 赞','#history/halloween'],['用户 Story','已公布','16','篇入选','25 组故事 · 33 条发布','#history/story']].map(([name,tag,n,unit,note,url],i)=>`<a href="${url}" class="coverTile scene${i}">${crest(i)}<span>${tag} ${icon('arrow')}</span><b>${name}</b><strong>${n} <small>${unit}</small></strong><span>${note}</span></a>`).join('')+'</div>'
+ return '<div class="showcase">'+[['圣诞陪伴',seasonalStatus().tag,cats[0].records.length,'条投稿',seasonalStatus().stillOpen?'三期 · 12 月 17 日截止':'故事 · OOTD · 来信',base],['万圣节','已归档','9','组作品','8 位作者 · 晒图话题 339 赞','#history/halloween'],['用户 Story','已公布','16','篇入选','25 组故事 · 33 条发布','#history/story']].map(([name,tag,n,unit,note,url],i)=>`<a href="${url}" class="coverTile scene${i}">${crest(i)}<span>${tag} ${icon('arrow')}</span><b>${name}</b><strong>${n} <small>${unit}</small></strong><span>${note}</span></a>`).join('')+'</div>'
 }
 const overviewSpark=(arr)=>{let hi=Math.max(...arr,1),pts=arr.map((v,i)=>[i*120/(arr.length-1),38-33*v/hi].join(',')).join(' ');return `<svg viewBox="0 0 120 42" class="tinyline" aria-hidden="true"><polygon points="0,42 ${pts} 120,42" fill="currentColor" opacity=".08" stroke="none"/><polyline points="${pts}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`}
 function overviewNumbers(){
@@ -817,7 +1135,7 @@ function overviewNumbers(){
   let a=rangeData().slice(-14).map(r=>r[k]),b=a.slice(7),tot=l=>l.reduce((s,v)=>s+v,0)
   const figure=l=>l.length===7&&l.every(Number.isFinite)?k==='communityUsers'?Math.round(tot(l)*10/7)/10:tot(l):null
   const v=figure(b),before=figure(a.slice(0,7))
-  return `<a href="#social/${ref}/${k}"><span>${n}</span><strong>${fmt(v)}</strong>${ratio(v,before)}${v==null?'':overviewSpark(b)}</a>`
+  return `<a href="#social/${ref}/${k}"><span>${n}</span><strong>${fmt(v)}</strong>${v===null||before===null?'':ratio(tot(b),tot(a.slice(0,7)))}${v==null?'':overviewSpark(b)}</a>`
  }).join('')+'</div>'
 }
 function dashboard(){
@@ -826,11 +1144,11 @@ function dashboard(){
  ${heading('flag','重点活动',hist,'全部 '+stages.length)}${showcase()}
  ${heading('trend',range(rangeData().at(-7).date,rangeData().at(-1).date),statsHash,'查看数据')}${overviewNumbers()}
  <div class="overviewSplit homeSplit"><div>${heading('news','最近报告',wh,'全部周报')}<div class="slab reportroll">${[top,latest,weeks()[1]].map((r,i)=>r?`<a href="${i===0?dh:wh}/${endKey(r)}"><span class="calendarDot">${md(r.end)}</span><span><small>${i?(r.reportKind==='catchup'?'周报补录':'周报'):r.title.split(' · ')[0]}</small><b>${esc(r.title.split(' · ').at(-1))}</b></span>${icon('next')}</a>`:'').join('')}</div></div>
- <div>${heading('trophy','阶段成绩',rh,'查看进展')}<div class="slab reportroll">${[['jpstories','日本用户故事','3 篇故事 · 8 个渠道 · 33 条发布'],['design','圣诞毛绒创意','53 款设计 · 120 次评论选择'],['kickstarter','Kickstarter','1,100 位支持者 · 达成 3,480%']].map(([k,t,b],i)=>`<a href="#results/${k}"><i class="square hue${i}">${icon(['mail','tee','flag'][i])}</i><span><b>${t}</b><small>${b}</small></span>${icon('next')}</a>`).join('')}</div></div></div>
+ <div>${heading('trophy','阶段成绩',rh,'查看进展')}<div class="slab reportroll">${[['jpstories','日本用户故事','3 篇故事 · 8 个渠道 · 33 条发布'],['design','圣诞毛绒创意','53 款设计 · 120 次评论选择'],['kickstarter','Kickstarter','1,100 位支持者 · 达成 3,480%']].map(([k,t,b],i)=>`<a href="#results/${k}"><i class="smallMark">${chapterArt(k)}</i><span><b>${t}</b><small>${b}</small></span>${icon('next')}</a>`).join('')}</div></div></div>
  <div class="overviewSplit"><div>${heading('trophy','圣诞精选',base,'初评详情')}<div class="slab">${minis()}</div></div><div>${heading('layers','产品更新',up,'全部 '+relData.length)}<div class="slab recent">${recent.map(o=>miniRelease(o)).join('')}</div></div></div>`
 }
 function galleryIndex(){
- const chunks=[['节日与用户故事',['christmas-2026','halloween','story','jpstories','postcard','seasonal']],['共创与日常',['design','bag','name','plush-poll','outings','outfits','unboxing','songbook','discovery','first-moments']],['众筹与体验',['kickstarter','japan','pioneers','referral']]]
+ const chunks=resultGroups
  return '<div class="row viewtitle"><h1>全部活动</h1>'+badge(stages.length+' 项')+'</div>'+chunks.map(([t,keys])=>heading('layers',t)+'<div class="archives">'+keys.map((id,i)=>{const c=ct(id),s=resultFor(id)
  return `<a href="${routeFor(id)}"><i class="square hue${i%5}">${icon(c?types[cats.indexOf(c)]:'flag')}</i><span><b>${c?.name||s.title}</b><small>${s.facts.slice(0,2).map(f=>f.label+' '+fmt(f.value)).join(' · ')}</small></span>${icon('next')}</a>`}).join('')+'</div>').join('')
 }
@@ -879,15 +1197,17 @@ function drawStats(){
  const extras=info.length>4?`<details class="moreMetrics"><summary>更多指标 · ${info.length-4}</summary><div class="statChoices wideChoices">${makeCards(info.filter(m=>!mainMetrics.includes(m)))}</div></details>`:''
  let peak=Math.max(top?.[key]||0,1),floor=metric[2]==='last'&&top?Math.max(0,Math.min(...rows.map(r=>r[key]).filter(v=>v!=null))-2):Math.min(...rows.map(r=>r[key]??0),0)
  const zero=Math.abs(floor)/(peak-floor)*100, signed=floor<0
- const bars=rows.map((d,i)=>`<button class="dayMark ${d[key]==null?'gapDay':''}" data-index="${i}" style="--base:${signed&&d[key]!=null?zero:0}%;--bar:${d[key]==null?0:signed?Math.abs(d[key])*100/(peak-floor):Math.max(0,100*(d[key]-floor)/(peak-floor))}%;${d[key]<0?'--negative:1':''}"  aria-label="${md(d.date)+' '+fmt(d[key])}"><i></i></button>`).join('')
+ const bars=rows.map((d,i)=>`<button class="dayMark ${d[key]==null?'gapDay':''}" data-index="${i}" style="--base:${signed&&d[key]!=null?zero:0}%;--bar:${d[key]==null?0:signed?Math.abs(d[key])*100/(peak-floor):Math.max(0,100*(d[key]-floor)/(peak-floor))}%;${d[key]<0?'--negative:1':''}"  aria-label="${md(d.date)+' '+fmt(d[key])}"><i></i>${n===7&&!signed&&d[key]!=null?'<span class="dayAmount '+(fmt(d[key]).length>=5?'longNum':'')+'">'+fmt(d[key])+'</span>':''}</button>`).join('')
  const chart=`<div class="plotBox"><div class="row plotHead"><h3>${label} · ${metric[1].replace('日均','每日')}</h3><b id="cursor"></b></div>
  <div class="plot"><div class="ticks">${[peak,Math.round((peak+floor)/2),floor].map(v=>'<small>'+fmt(v)+'</small>').join('')}</div><div class="columns" style="--zero:${zero}%;--below:${signed?1:0}">${bars}</div></div>
- <div class="tickdates">${rows.filter((r,i)=>n===7||i===rows.length-1||i%Math.ceil(rows.length/5)===0).map(r=>'<span>'+md(r.date)+'</span>').join('')}</div>
+ <div class="tickdates ${n===7?'weekTicks':''}">${rows.filter((r,i)=>n===7||i===rows.length-1||i%Math.ceil(rows.length/5)===0).map(r=>'<span>'+md(r.date)+'</span>').join('')}</div>
  <div class="statsFoot">${top?'峰值 '+md(top.date)+' · '+fmt(top[key]):'暂无该指标'}　${same(agg,before)?'对比 '+range(prev[0].date,prev.at(-1).date):'有记录 '+agg.count+' / '+rows.length+' 天'}${agg.count!==rows.length?'　灰线表示缺数，有值日期单独汇总。':''}</div></div>`
  wrap.innerHTML=head+sub+`<div class="statChoices ${info.length>=4?'wideChoices':''}">${series}</div>${extras}`+chart+`<p class="chartnote">${how} ${edge<seriesData.length-1?'本期后台可核至 '+md(allRows.at(-1).date)+'。':''} ${['facebook','instagram'].includes(channel)?'缺失的细项保留空白。':''}</p>`+
  heading('calendar','每日明细',dh,'查阅日报')+`<div class="matrix"><table><thead><tr><th>日期</th>${info.map(d=>'<th>'+d[1].replace('日均','')+'</th>').join('')}</tr></thead><tbody>${[...rows].reverse().map(r=>`<tr><td>${onDate(r.date)?'<a href="#daily/'+endKey(onDate(r.date))+'">'+md(r.date)+icon('arrow')+'</a>':md(r.date)}</td>${info.map(([f])=>'<td>'+fmt(r[f])+'</td>').join('')}</tr>`).join('')}</tbody></table></div>`
  if(reports?.archive?.posts?.some(p=>p.platform===label))wrap.insertAdjacentHTML('beforeend',archiveSection(label,false))
  const on=b=>{q('.dayMark.marked')?.classList.remove('marked');b.classList.add('marked');const d=rows[+b.dataset.index];q('#cursor').textContent=md(d.date)+'　'+fmt(d[key])}
+ const curNav=q(".statNav .chosen"),strip=q(".statNav")
+ if(curNav)strip.scrollLeft=curNav.offsetLeft-strip.offsetLeft-(strip.clientWidth-curNav.clientWidth)/2
  all('.dayMark').forEach(b=>b.onpointerenter=b.onclick=b.onfocus=()=>on(b))
  on(all('.dayMark')[rows.indexOf(top||rows.at(-1))])
  q('#downloadStat').onclick=()=>downloadCSV(label+'-'+rows.at(-1).date,[['日期',...info.map(v=>v[1].replace('日均',''))],...rows.map(r=>[r.date,...info.map(v=>r[v[0]])])])
@@ -955,17 +1275,154 @@ function archiveSection(label,primary){
  return '<div class="archiveStats"><h3>'+esc(label)+' · 发布记录</h3>'+(primary?factsMini(facts):'')+extra+'<p class="chartnote">'+caption+'单帖互动为采集时累计值，空白表示未获取。</p><div class="matrix postLog"><table><thead><tr><th>发布</th><th>内容</th><th>回查日与互动</th></tr></thead><tbody>'+lines+'</tbody></table></div></div>'
 }
 
+// Small editorial illustrations for the activity index. No user photos or tracking requests.
+const marks={
+ halloween:['#2b2459','#705196','#ffae4a',`<path d="M34 21q-3-7 4-10l4 3q-6 1-5 8Z" fill="#90c68c"/><path fill="#f17722" d="M34 20C8 10 10 49 32 42q26 6 20-16-3-11-18-6"/><ellipse fill="#ffa333" cx="33.5" cy="31" rx="13.2" ry="13.5"/><path d="m22 31 5-7 3 7h-8m14 0 4-7 5 7h-9M23 34l7 2 2-2 4 2 7-2q-9 13-20 0" fill="#442541"/>`],
+ story:['#125861','#519e9a','#ffd478',`<g transform="rotate(-8 34 30)"><path fill="#ffd378" d="M16 24 34 12l18 12v19H16Z"/><rect x="20" y="14" width="28" height="25" rx="2" fill="#fff8e7"/><path fill="#ea6956" d="M34 21c-6-6-11 2 0 8 11-6 6-14 0-8"/><path fill="#f1ad4b" d="m16 24 18 11 18-11v19H16Z"/><path fill="#ffe2a0" d="m16 43 18-13 18 13Z"/></g>`],
+ jpstories:['#e99479','#fcce99','#fff0ce',`<circle cx="43" cy="20" r="11" fill="#ff7554"/><path fill="#466396" d="M-3 50 26 17h9l36 35v6H-3"/><path fill="#fff8eb" d="M14 31 26 17h9l14 14-12-5-1 4-6-5-8 7 1-5Z"/><path fill="#254168" d="M0 37q15 10 38 5t31-10v24H0Z"/><path d="m48 48 2-17h2l-1 17m10 0-2-17h2l3 17M45 30q9 2 20 0v3H45m2 3h16v2H47" fill="#f58252"/>`],
+ design:['#ab4538','#e88a51','#ffe7a0',`<g transform="rotate(9 34 27)"><path fill="#fff1d5" d="m25 13-14 8 6 10 6-3v15h22V28l6 3 6-10-14-8H25"/><path d="M28 13q6 10 12 0m-17 25h22" fill="none" stroke="#db5c44" stroke-width="3"/><path fill="#228572" d="m34 22 6 8h-3l4 5H27l4-5h-3Z"/></g>`],
+ kickstarter:['#164d4b','#11976e','#92f1b7',`<path fill="#145048" d="M-5 54 28 34l13 4 10-2 21 10v10H-5"/><path d="M28 37V12" stroke="#fff" stroke-width="2.5"/><path d="M29 13c9-6 13 4 22 1v13c-10 4-14-6-22 0" fill="#9dffd1"/><circle cx="28" cy="12" r="2.3" fill="#ffe796"/>`],
+ japan:['#692e54','#d86c6d','#fff0c1','news'],discovery:['#2f5086','#789fdd','#e2f3ff','chat'],
+ postcard:['#176058','#6da987','#fff7d8','mail'],'plush-poll':['#7d4130','#dfa260','#fffbea','palette'],unboxing:['#904634','#e88a61','#ffe3bc','giftbox'],
+ seasonal:['#342450','#786e95','#ffebbf','bag'],outfits:['#134e6d','#53849e','#fcf2ca','tee'],bag:['#765338','#cb9b60','#ffe8bc','bag'],
+ outings:['#235950','#4b9d84','#ffe6be','route'],'first-moments':['#2e4a88','#8091c8','#f9e9b4','camera'],songbook:['#57347c','#a580cc','#ffedbf','music'],
+ referral:['#0d6767','#50ac9f','#fff2ca','link'],pioneers:['#384b91','#748cc4','#ffe3bc','people'],name:['#784042','#d07955','#ffebc2','art'],
+ 'christmas-2026':['#893533','#c3603b','#ffdda2','tree']
+}
+function chapterArt(id){
+ const [dark,light,ink,shape]=marks[id]||['#254160','#647a9a','#f9e9b4','flag']
+ const art=shape.startsWith('<')?shape:`<g stroke="${ink}" stroke-width="1.8" transform="translate(16 10) scale(1.4)" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${shapes[shape]}"/></g>`
+ return `<i aria-hidden="true" class="chapterArt" style="background:linear-gradient(155deg,${dark},${light})"><svg viewBox="0 0 66 52" preserveAspectRatio="xMidYMid slice"><circle cx="62" cy="69" r="37" fill="#fff" opacity=".065"/><circle cx="3" cy="51" r="26" fill="#000" opacity=".075"/><path d="M12 8q0 5 5 5-5 0-5 5 0-5-5-5 5 0 5-5m42 2q0 3 4 4-4 0-4 4 0-4-4-4 4 0 4-4M10 35l1.3 3 3 1-3 1-1.3 3-1-3-3-1 3-1Z" fill="${ink}"/><path d="M22 6h1v1h-1m35 26h2v2h-2M8 23h1v1H8m35-15h1v1h-1" fill="#fff"/>${art}</svg></i>`
+}
+
+// “阶段成绩” and “全部活动” share the same taxonomy and source records.
+const resultGroups=[
+ ['节日与故事',['christmas-2026','halloween','story','jpstories','postcard','seasonal']],
+ ['共创与日常',['design','bag','name','plush-poll','outings','outfits','unboxing','songbook','discovery','first-moments']],
+ ['众筹与体验',['kickstarter','japan','pioneers','referral']]
+]
+const springboard='christmas-2026'
+const resultTitles={halloween:'万圣节特辑',story:'用户 Story',jpstories:'日本用户故事',design:'圣诞毛绒创意征集','christmas-2026':'圣诞陪伴'}
+const resultTags={halloween:'Spooktober Halloween 晒图',story:'万圣节惊喜 故事',jpstories:'日本 先行体验 来信','christmas-2026':'圣诞 Christmas OOTD 故事 来信 穿搭',kickstarter:'KS 众筹',japan:'Makuake 日本 媒体'}
+const archiveURL=id=>id==='name'?to(ct(id)):'#results/'+id
+const recentEvent=s=>s.milestones.at(-1)
+const byDate=(a,b)=>(b.end||'').localeCompare(a.end||'')||(recentEvent(b)?.date||'').localeCompare(recentEvent(a)?.date||'')
+const featuredOrder=['christmas-2026','halloween','story','jpstories','design','kickstarter','japan']
+const inOrder=[...featuredOrder.map(resultFor).filter(Boolean),...stages.filter(s=>!featuredOrder.includes(s.id)).sort(byDate)]
+const resultsState={group:0,term:'',mode:'rows',sort:'featured',anchor:''}
+try{if(localStorage.getItem('radar-display')==='cards')resultsState.mode='cards'}catch{}
+Object.assign(shapes,{rowview:'M3 5h2m3 0h13M3 12h2m3 0h13M3 19h2m3 0h13',sortby:'M4 7l4-4 4 4M8 3v18m4-4 4 4 4-4M16 21V3',resetView:'M5 12a7 7 0 1 0 2-5m-2-4v5h5'})
+const seasonalStatus=()=>{
+ const now=Date.now(),stillOpen=now<Date.parse('2026-12-18T00:00:00+08:00')
+ return {tag:stillOpen?'征集中':'征集回顾',note:stillOpen?'12 月 17 日 23:59 截止（北京时间）':'2026 年 12 月 · 三期征集',stillOpen}
+}
+const issueImg=i=>typeof posterThumbs!=='undefined'?posterThumbs[i]:fig(i)
+function focusCampaign(s){
+ const state=seasonalStatus(),stat=s.facts
+ return `<section class="featureX" aria-label="圣诞陪伴三期进展">
+  <div class="featureArt"><img src="${issueImg(0)}" fetchpriority="high" alt="两代人围坐在圣诞树旁，一起捧着糯宝"></div>
+  <div class="featureCopy">
+   <div class="festLine"><span class="livePill ${state.stillOpen?'now':''}">${state.tag}</span>${state.note}</div>
+   <h2>圣诞陪伴<span class="goldStar" aria-hidden="true">✦</span></h2>
+   <div class="festFacts">${[stat[0],stat[1],stat[4]].map(f=>`<span><b>${fmt(f.value)}</b>${esc(f.label)}</span>`).join('')}</div>
+   <div class="festLinks"><a class="stage festButton" data-index-id="${s.id}" href="${archiveURL(s.id)}">查看进展 ${icon('arrow')}</a><a href="${base}">投稿明细 ${icon('next')}</a></div>
+  </div>
+  <div class="festIssues" aria-label="三期投稿，点击筛选"><span>${chapters.map((t,i)=>`<a href="${issue(i)}" aria-label="${t}，查看 ${count(i)} 条收录">${t} <b>${count(i)}</b></a>`).join('')}</span></div>
+ </section>`
+}
+function stageMetrics(s){
+ const indexes={story:[1,2,3],halloween:[0,1,2],design:[0,1,3],'christmas-2026':[0,1,4]}
+ const kept=(indexes[s.id]||[0,1,2]).map(i=>s.facts[i]).filter(Boolean)
+ return kept.map(f=>{
+   const cash=f.label==='认缴金额（$）'
+   const label=cash?'认缴金额':({'官方公布入选':'公布入选','扣除自荐后':'扣除自荐后','可见点赞及表情':'可见赞与表情','获得投票':'获票设计','日本体验来信':'体验来信','晒图话题浏览':'晒图话题浏览'}[f.label]||f.label)
+   return `<span class="statItem"><strong>${cash?'$':''}${fmt(f.value)}<small>${cash?'':esc(f.unit)}</small></strong><small>${esc(label)}</small></span>`
+ }).join('')
+}
+function stageRow(s){
+ const m=recentEvent(s),title=resultTitles[s.id]||s.title
+ const note=({halloween:'社区晒图与两期官方合集',story:'万圣节惊喜',jpstories:'先行体验 · 前三篇',design:'34 份表单 · 允许多选',kickstarter:'官方公布收官结果',name:'最终名称 · pophie',japan:'现场报道与先行体验'})[s.id]||m?.title||''
+ return `<a class="stage resultRow" data-index-id="${s.id}" href="${archiveURL(s.id)}">
+   <div class="leadResult">${chapterArt(s.id)}<div><h3>${esc(title)}</h3><small>${esc(note)}</small></div></div>
+   <div class="rowStats">${stageMetrics(s)}</div>
+   <div class="resultEnd">${s.end?`<time datetime="${esc(s.end)}" title="数据截至 ${esc(s.end)}">${md(s.end)}</time>`:'<small>已定名</small>'}${icon('next')}</div>
+ </a>`
+}
+function festiveBreakdown(s){
+ const ceiling=Math.max(1,...chapters.map((_,i)=>count(i)))
+ return `<section class="roundPanel"><div class="roundIntro"><h3>三期投稿与互动</h3><span>投稿截至 12.14 · 社区互动截至 12.15</span></div>
+  <div class="roundTable">
+  <div class="roundHead"><span>主题</span><span>收录投稿</span><span>社区浏览</span><span>首帖赞</span><span>回复</span><span></span></div>
+  ${chapters.map((name,i)=>{const d=christmas[i]
+   return `<div class="oneRound"><a href="${issue(i)}"><span class="miniCrop"><img src="${issueImg(i)}" alt=""></span>${name}</a>
+   <a href="${issue(i)}" aria-label="查看 ${name} 的 ${count(i)} 条投稿"><strong>${count(i)}</strong><i><b style="width:${100*count(i)/ceiling}%"></b></i></a>
+   <span>${fmt(d.views)}</span><span>${fmt(d.likes)}</span><span>${fmt(d.replies)}</span>${outLink(s.milestones[i].url,'原帖')}</div>`
+  }).join('')}</div>
+  <p>1 组穿搭待查重。回复含官号，浏览为社区三篇原帖的累计次数。</p></section>`
+}
+function stageDetail(s){
+ const previous=`<a class="backResults" href="#results">${icon('back')}全部成绩</a>`
+ const header=`<div class="row resultTrail">${previous}<div class="right row">${manageReport()}</div></div>
+ <div class="resultDetailHeading">${chapterArt(s.id)}<div><h1>${esc(s.title)}</h1><small>${s.end?'数据截至 '+esc(s.end.replaceAll('-','.')):''}</small></div>
+ ${ct(s.id)?`<a href="${routeFor(s.id)}">${s.id===springboard?'投稿明细':'活动明细'} ${icon('arrow')}</a>`:''}</div>`
+ const split=s.id===springboard?festiveBreakdown(s):''
+ return header+split+`<section class="stageWrap stageInside">${stageBody(s)}</section>`
+}
+function resultsBrowser(){
+ const st=resultsState,groups=['全部',...resultGroups.map(g=>g[0])],choices=[['featured','重点优先'],['fresh','最近更新'],['first','最早发起']]
+ wrap.innerHTML=`<div class="row viewtitle resultTitle"><h1>阶段成绩</h1><span>${stages.length} 项活动</span><div class="right row">${manageReport()}</div></div>
+ <div id="spotlight"></div>
+ <div class="resultTools">
+   <div class="resultTabs" role="group" aria-label="活动分类">${groups.map((g,i)=>`<button type="button" data-section="${i}">${g}</button>`).join('')}</div>
+   <div class="resultActions">
+    <label class="search">${icon('search')}<input type="search" id="stageSearch" aria-label="搜索活动" autocomplete="off" placeholder="搜索活动"></label>
+    <label class="orderBox" title="活动排序">${icon('sortby')}<select id="stageOrder" aria-label="活动排序">${choices.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></label>
+    <div class="modeSwitch" role="group" aria-label="显示方式">${[['rows','rowview','列表'],['cards','home','卡片']].map(([v,i,t])=>`<button type="button" aria-label="${t}视图" title="${t}视图" data-mode="${v}">${icon(i)}</button>`).join('')}</div>
+   </div>
+ </div>
+ <span role="status" class="visuallyHidden" id="resultCount"></span><div id="stageList"></div>`
+ const query=q('#stageSearch'),order=q('#stageOrder'),holder=q('#stageList'),spot=q('#spotlight')
+ query.value=st.term;order.value=st.sort
+ const redraw=()=>{
+   const needle=st.term.trim().toLowerCase()
+   const hits=inOrder.filter(s=>(!st.group||resultGroups[st.group-1][1].includes(s.id))&&(!needle||[s.title,s.id,ct(s.id)?.name,resultTags[s.id],...s.facts.map(f=>f.label),...s.milestones.map(m=>m.title)].join(' ').toLowerCase().includes(needle)))
+   if(st.sort==='fresh')hits.sort(byDate)
+   if(st.sort==='first')hits.sort((a,b)=>(a.start||'9999').localeCompare(b.start||'9999'))
+   const showHero=!st.group&&!needle&&st.sort==='featured'&&hits[0]?.id===springboard
+   if(showHero&&!spot.firstChild)spot.innerHTML=focusCampaign(hits[0])
+   if(!showHero)spot.innerHTML=''
+   const shown=hits.slice(showHero?1:0)
+   all('[data-section]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.section===st.group)))
+   all('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===st.mode)))
+   holder.className='resultList '+st.mode
+   const headings=`<div class="resultLabels"><span>活动</span><span>核心数据</span><span>数据截至</span></div>`
+   holder.innerHTML=shown.length?headings+shown.map(stageRow).join(''):`<div class="resultEmpty">${icon('search')}<b>没有匹配的活动</b><button type="button" id="clearResults">查看全部</button></div>`
+   q('#resultCount').textContent='找到 '+hits.length+' 项活动'
+   if(q('#clearResults'))q('#clearResults').onclick=()=>{query.value=st.term='';st.group=0;redraw();query.focus()}
+ }
+ query.oninput=()=>{st.term=query.value;redraw()}
+ order.onchange=()=>{st.sort=order.value;redraw()}
+ all('[data-section]').forEach(b=>b.onclick=()=>{st.group=+b.dataset.section;redraw()})
+ all('[data-mode]').forEach(b=>b.onclick=()=>{st.mode=b.dataset.mode;try{localStorage.setItem('radar-display',st.mode)}catch{}redraw()})
+ const remember=e=>{const t=e.target.closest('[data-index-id]');if(t)st.anchor=t.dataset.indexId}
+ holder.onclick=spot.onclick=remember
+ redraw()
+ if(st.anchor){
+   const anchor=st.anchor;st.anchor=''
+   requestAnimationFrame(()=>{const item=q('[data-index-id="'+anchor+'"]');if(item){item.scrollIntoView({block:'nearest'});item.focus({preventScroll:true})}})
+ }
+}
+function renderStages(){
+ const item=resultFor(h.split('/')[1])
+ if(!item){resultsBrowser();return}
+ document.title=item.title+' · 阶段成绩'
+ wrap.innerHTML=stageDetail(item)
+}
+
 
 function stageBody(c){
  const jpInfo=c.id==='jpstories'&&reports?.japan
- return factsMini(c.facts)+(jpInfo?`<h3>分渠道表现</h3><p class="chartnote">点赞或表情 / 文字回复 / 转发 / 浏览，点击数字回到发布帖。12 月 14 日采集。</p><div class="matrix"><table><thead><tr><th>渠道</th><th>家里的笑声</th><th>一起旅行</th><th>放学回家</th></tr></thead><tbody>${jpInfo.map(r=>'<tr><td>'+esc(r.name)+'</td>'+r.values.map(([label,url])=>'<td>'+outLink(url,label)+'</td>').join('')+'</tr>').join('')}</tbody></table></div>`:'')+`<div class="milestones">${[...c.milestones].reverse().map(m=>`<div><time>${md(m.date)}</time><div><b>${esc(m.title)}</b><p>${esc(m.body)}</p></div>${m.url?outLink(m.url,'原帖'):''}</div>`).join('')}</div>`
-}
-function renderStages(){
- const id=h.split('/')[1],c=resultFor(id),showList=!c
- const ids=['christmas-2026','halloween','story','jpstories','design','kickstarter']
- const u=[...ids.map(resultFor),...stages.filter(s=>!ids.includes(s.id))]
- wrap.innerHTML=pageTop('阶段成绩')+(c?`<div class="stageTitle row"><a href="#results">${icon('back')}全部</a><h2>${esc(c.title)}</h2>${ct(c.id)?'<a class="right" href="'+routeFor(c.id)+'">活动明细 '+icon('arrow')+'</a>':''}</div><section class="stageWrap">${stageBody(c)}</section>`:
- `<div class="stageGrid">${u.map((s,i)=>`<a class="stage" href="${s.id==='name'?'#history/name':'#results/'+s.id}"><div class="row"><i class="square hue${i%5}">${icon(ct(s.id)?types[cats.indexOf(ct(s.id))]:'flag')}</i><h3>${esc(s.title)}</h3>${icon('arrow')}</div><div class="stageNumbers">${s.facts.slice(0,3).map(f=>`<div><strong>${fmt(f.value)}<small>${esc(f.unit)}</small></strong><small>${esc(f.label)}</small></div>`).join('')}</div>${s.milestones.length?'<p>'+md(s.milestones.at(-1).date)+'　'+esc(s.milestones.at(-1).title)+'</p>':'<p>最终名称　pophie</p>'}</a>`).join('')}</div>`)
+ return factsMini(c.facts)+(jpInfo?`<h3>分渠道表现</h3><p class="chartnote">点赞或表情 / 文字回复 / 转发 / 浏览，点击数字回到发布帖。12 月 14 日采集。</p><div class="matrix"><table><thead><tr><th>渠道</th><th>家里的笑声</th><th>一起旅行</th><th>放学回家</th></tr></thead><tbody>${jpInfo.map(r=>'<tr><td>'+esc(r.name)+'</td>'+r.values.map(([label,url])=>'<td>'+outLink(url,label)+'</td>').join('')+'</tr>').join('')}</tbody></table></div>`:'')+`<h3 class="trailHeading">活动进程</h3><div class="milestones">${[...c.milestones].reverse().map(m=>`<div><time>${md(m.date)}</time><div><b>${esc(m.title)}</b><p>${esc(m.body)}</p></div>${m.url?outLink(m.url,'原帖'):''}</div>`).join('')}</div>`
 }
 const hallSummary=()=>`<div class="twoTracks"><div><small>官方合集 · 10.26</small><h3>8 位作者，9 组作品</h3><p>5 组生活实拍 · 4 组插画与创作</p>${outLink('https://community.pophie.com/t/612/1','查看合集')}</div><div><small>用户自发 · Spooktober</small><h3>629 次浏览，339 个赞</h3><p>全串 93 条发言，含 11 条官方回复</p>${outLink('https://community.pophie.com/t/537/1','查看话题')}</div></div>`
 function board(){
