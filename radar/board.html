@@ -1,0 +1,50 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow,noarchive">
+<link rel="icon" href="pophie-black-64.png"><title>糯宝活动知识库 · 活动与社媒</title>
+<meta name="color-scheme" content="light"><style>
+#recover{margin-top:1.3rem}#entry{width:100%;color:#193249;font-size:16px;border-radius:10px;border:1px solid #bac7d7;margin:0 0 12px;padding:13px 14px}#info{min-height:3em}#retry{margin-top:8px!important}
+*{box-sizing:border-box}body{margin:0;background:#f6f7fa;color:#1b2b41;font-family:system-ui,sans-serif}main{width:min(86%,440px);margin:19vh auto}img{width:38px}h1{font-size:23px}p{line-height:1.75;color:#586a80}button{background:#254a78;color:white;border:none;border-radius:10px;padding:12px 20px;font:inherit;cursor:pointer}</style>
+<main><img src="pophie-black-64.png" alt=""><h1>糯宝活动知识库</h1><p id="info" role="status">正在打开活动图文…</p><button id="retry" hidden onclick="location.reload()">重新打开</button><div id="recover" hidden><input id="entry" type="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="在这里粘贴完整链接" aria-label="完整分享链接"><button id="enter" type="button">打开看板</button></div></main>
+<script>
+(async()=>{
+ const msg=document.getElementById('info')
+ const extract=value=>{
+    let v=value
+    try{v=decodeURIComponent(v)}catch{}
+    const m=v.match(/#(results|christmas-2026|directory|history|social|weekly|daily|updates|sa-[a-zA-Z0-9_-]+|[a-z0-9-]+)([a-zA-Z0-9_./-]*)~([a-zA-Z0-9_-]{43})(?![a-zA-Z0-9_-])/)
+    if(!m)return null
+    return [m[0],m[3]]
+ }
+ function repair(){
+   const box=document.getElementById('recover'),input=document.getElementById('entry'),button=document.getElementById('enter')
+   box.hidden=false
+   button.onclick=()=>{
+     const r=extract(input.value)
+     if(!r){msg.textContent='链接没有复制完整。请复制整条分享链接，或扫描分享二维码。';return}
+     input.value='';history.replaceState(null,'',location.pathname+r[0]);location.reload()
+   }
+   input.onkeydown=e=>{if(e.key==='Enter')button.click()}
+ }
+ const found=extract(location.hash)
+ if(!found){msg.textContent='分享链接可能被截断了。请粘贴包含 # 后面内容的完整链接，或扫描分享二维码。';repair();return}
+ if(found[0]!==location.hash)history.replaceState(null,'',location.pathname+found[0])
+ if(!window.crypto?.subtle){msg.textContent='请在 Safari 或 Chrome 中打开完整链接。';return}
+ try{
+ const route=location.hash.split('~')[0].replace(/^#(?:history\/|results\/)?/,'')
+ const map={"christmas-2026":"pm4-01.bin","design":"pm4-02.bin","story":"pm4-03.bin","bag":"pm4-08.bin","halloween":"pm4-08.bin","discovery":"pm4-08.bin","postcard":"pm4-08.bin","plush-poll":"pm4-08.bin","outings":"pm4-08.bin","outfits":"pm4-08.bin","unboxing":"pm4-08.bin","songbook":"pm4-08.bin","first-moments":"pm4-09.bin"}
+ const file=map[route==='results'||route.startsWith('christmas-2026')?'christmas-2026':route];if(file){const link=document.createElement('link');link.rel='preload';link.as='fetch';link.crossOrigin='anonymous';link.href=file;document.head.append(link)}
+ const secret=Uint8Array.from(atob(found[1].replaceAll('-','+').replaceAll('_','/')+'='),v=>v.charCodeAt(0))
+ const k=await crypto.subtle.importKey('raw',secret,'AES-GCM',false,['decrypt'])
+ const f=await fetch('pm4-00.bin',{credentials:'omit',referrerPolicy:'no-referrer'})
+ if(!f.ok)throw Error()
+ const b=new Uint8Array(await f.arrayBuffer())
+ const data=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(0,12),additionalData:new TextEncoder().encode('reader')},k,b.subarray(12))
+ const html=new TextDecoder().decode(data)
+ document.open();document.write(html);document.close()
+ }catch(e){
+ msg.textContent=e.name==='OperationError'?'请粘贴最新的完整分享链接。':'暂时没能打开图文，请检查网络后重试。'
+ document.getElementById('retry').hidden=false;if(e.name==='OperationError')repair()
+ }
+})()
+</script></html>
