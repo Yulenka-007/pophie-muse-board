@@ -32,11 +32,11 @@
  if(!window.crypto?.subtle){msg.textContent='请在 Safari 或 Chrome 中打开完整链接。';return}
  try{
  const route=location.hash.split('~')[0].replace(/^#(?:history\/|results\/)?/,'')
- const map={"christmas-2026":"pm4-01.bin","design":"pm4-02.bin","story":"pm4-03.bin","bag":"pm4-08.bin","halloween":"pm4-08.bin","discovery":"pm4-08.bin","postcard":"pm4-08.bin","plush-poll":"pm4-08.bin","outings":"pm4-08.bin","outfits":"pm4-08.bin","unboxing":"pm4-08.bin","songbook":"pm4-08.bin","first-moments":"pm4-09.bin"}
+ const map={"christmas-2026":"pm5-6748e5e24d729b.bin","design":"pm4-02.bin","story":"pm4-03.bin","bag":"pm4-08.bin","halloween":"pm4-08.bin","discovery":"pm4-08.bin","postcard":"pm4-08.bin","plush-poll":"pm4-08.bin","outings":"pm4-08.bin","outfits":"pm4-08.bin","unboxing":"pm4-08.bin","songbook":"pm4-08.bin","first-moments":"pm4-09.bin"}
  const file=map[route==='results'||route.startsWith('christmas-2026')?'christmas-2026':route];if(file){const link=document.createElement('link');link.rel='preload';link.as='fetch';link.crossOrigin='anonymous';link.href=file;document.head.append(link)}
  const secret=Uint8Array.from(atob(found[1].replaceAll('-','+').replaceAll('_','/')+'='),v=>v.charCodeAt(0))
  const k=await crypto.subtle.importKey('raw',secret,'AES-GCM',false,['decrypt'])
- const f=await fetch('pm4-00.bin',{credentials:'omit',referrerPolicy:'no-referrer'})
+ const f=await fetch('pm5-eb7d44bc7d5ce8.bin',{credentials:'omit',referrerPolicy:'no-referrer'})
  if(!f.ok)throw Error()
  const b=new Uint8Array(await f.arrayBuffer())
  const data=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(0,12),additionalData:new TextEncoder().encode('reader')},k,b.subarray(12))
