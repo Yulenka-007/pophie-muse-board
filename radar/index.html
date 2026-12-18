@@ -1277,7 +1277,7 @@ root.addEventListener('click',async e=>{
  if(b)winterDesk.open(b.dataset.winter,b.dataset.work)
  if(e.target.closest('[data-teamlock]')){
   try{sessionStorage.removeItem(holidayStorage);await reviewStore('forget')}catch{alert('未能清除本机访问记录，请清除本站数据。');return}
-  sessionStorage.removeItem('pophie.campaign.xmas.2026.score.v3.active');location.reload()
+  await winterDesk.forget();sessionStorage.removeItem('pophie.campaign.xmas.2026.score.v3.active');location.reload()
  }
  if(e.target.closest('[data-judging]'))showJudge()
  const play=e.target.closest('[data-winterplay]')
@@ -1357,6 +1357,10 @@ const winterDesk=(()=>{
   const ok=v=>{if(!v)throw Error('Invalid progress')}
   ok(s.version===version&&Array.isArray(s.ballots)&&[s.owners,s.checks,s.awards,s.aliases].every(objs))
   ok(new Set(s.ballots.map(b=>b.name)).size===s.ballots.length)
+  if(s.former!==undefined){
+   ok(Array.isArray(s.former)&&s.former.every(v=>Array.isArray(v)&&v.length===2&&validName(v[0])&&validName(v[1])&&!s.ballots.some(b=>b.name===v[0])&&s.ballots.some(b=>b.name===v[1])))
+   ok(new Set(s.former.map(v=>v[0])).size===s.former.length)
+  }
   for(const b of s.ballots){ok(validName(b.name)&&objs(b.rows));for(const [k,v] of Object.entries(b.rows))ok(ks.has(k)&&Array.isArray(v.s)&&v.s.length===4&&v.s.every(n=>n===null||digit(n))&&typeof v.note==='string'&&v.note.length<=1500&&Number.isFinite(Date.parse(v.when)))}
   for(const [g,v]of Object.entries(s.owners))ok(gs.has(g)&&['','yes','no'].includes(v))
   for(const [g,v]of Object.entries(s.aliases))ok(gs.has(g)&&typeof v==='string'&&v.trim()&&v.length<=100)
@@ -1370,25 +1374,164 @@ const winterDesk=(()=>{
   return s
  }
  const decodeProgress=async buf=>validate(JSON.parse(new TextDecoder().decode(await decryptReview(version,buf))))
+ const prefKey=storage+'.remembered',prefAAD=version+'/reviewer'
+ let baseline=blank(),explicit='',synced=0,blocked='',preferenceJob=Promise.resolve(),newName=''
+ const b64=bytes=>btoa(Array.from(bytes,c=>String.fromCharCode(c)).join(''))
+ const exact=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
+ const firstUnfinished=b=>{
+   const rows=Object.entries(b?.rows||{}).sort((a,c)=>Date.parse(c[1].when)-Date.parse(a[1].when))
+   return rows.find(([,v])=>points(v)==null)?.[0]||catalog().find(x=>points(b?.rows?.[x.code])==null)?.code||rows[0]?.[0]||'A01'
+ }
+ function progress(b){
+   const vals=Object.values(b?.rows||{}),n=vals.filter(v=>points(v)!=null).length,d=vals.length-n
+   return n+' 件已评'+(d?' · '+d+' 件未完':'')
+ }
+ function partial(k){const v=vote(k);return !v?'—':points(v)??(v.s.filter(digit).length+'/4')}
+ function remember(name,keep=true){
+   try{if(name)sessionStorage.setItem(userKey,name);else sessionStorage.removeItem(userKey)}catch{}
+   preferenceJob=preferenceJob.then(async()=>{
+    localStorage.setItem(prefKey,'-')
+    if(name&&keep)localStorage.setItem(prefKey,b64(await encryptReview(prefAAD,{name})))
+   }).catch(()=>{if(box.open)say('此浏览器无法记住评委，请保留加密备份。')})
+   return preferenceJob
+ }
+ async function remembered(){
+   let raw='',s=''
+   try{raw=localStorage.getItem(prefKey);s=sessionStorage.getItem(userKey)||''}catch{return ''}
+   const exists=n=>state.ballots.some(b=>b.name===n)
+   if(s&&exists(resolveID(s)))return resolveID(s)
+   if(raw==='-')return ''
+   if(raw){
+    try{const n=JSON.parse(new TextDecoder().decode(await decryptReview(prefAAD,parse64(raw)))).name;return exists(resolveID(n))?resolveID(n):''}catch{return ''}
+   }
+   // Migrate only if exactly one local ballot has any edits. Never combine IDs.
+   const active=state.ballots.filter(b=>Object.keys(b.rows).length)
+   return active.length===1?active[0].name:''
+ }
  const statusText=()=>fault?'未保存 · 请备份':pending?'保存中…':'本机已保存'
  const updateStatus=()=>{if($('#status'))$('#status').textContent=statusText()}
- function persist(){
-  let snap=structuredClone(state);pending++;updateStatus()
-  save=save.then(async()=>{
-    const bytes=await encryptReview(version,snap)
-    if(localStorage.getItem(storage)!==previous)throw Error('conflict')
-    const val=btoa(Array.from(bytes,c=>String.fromCharCode(c)).join(''))
-    localStorage.setItem(storage,val);previous=val;fault=false
-  }).catch(()=>{fault=true;say('本机保存失败或另一页已更新。请先备份，再刷新并合并评分。')}).finally(()=>{pending--;updateStatus()})
+ const conflict=()=>{throw Error('conflict')}
+ function mergedChanges(base,next,remote){
+  const doc=structuredClone(remote)
+  const combine=(original,wanted,now)=>{
+   if(exact(original,wanted))return now
+   if(!exact(original,now)&&!exact(wanted,now))conflict()
+   return wanted
+  }
+  const patch=(old,edit,onto)=>{
+   for(const k of new Set([...Object.keys(old),...Object.keys(edit)])){
+    if(exact(old[k],edit[k]))continue
+    const val=combine(old[k],edit[k],onto[k])
+    if(val===undefined)delete onto[k];else onto[k]=val
+   }
+  }
+  for(const k of ['awards','checks','aliases','owners'])patch(base[k],next[k],doc[k])
+  for(const edited of next.ballots){
+   const last=base.ballots.find(b=>b.name===edited.name)
+   if(exact(last,edited))continue
+   if(resolveID(edited.name,doc)!==edited.name)conflict()
+   let b=doc.ballots.find(b=>b.name===edited.name)
+   if(!b&&last)conflict()
+   if(!b){doc.ballots.push(structuredClone(edited));continue}
+   const before=last?.rows||{}
+   for(const k of new Set([...Object.keys(before),...Object.keys(edited.rows)])){
+    const a=before[k],v=edited.rows[k],c=b.rows[k]
+    if(exact(v,a))continue
+    if(!v){if(c&&!exact(c,a))conflict();delete b.rows[k];continue}
+    if(!c){if(a)conflict();b.rows[k]=structuredClone(v);continue}
+    if(exact(a,c)){b.rows[k]=structuredClone(v);continue}
+    const s=v.s.map((n,i)=>combine(a?.s[i]??null,n,c.s[i]))
+    b.rows[k]={s,note:combine(a?.note??'',v.note,c.note),when:Date.parse(c.when)>Date.parse(v.when)?c.when:v.when}
+   }
+  }
+  return validate(doc)
+ }
+ function paintExternal(old){
+   if(!box?.open||page==='gate'||!$('#screen'))return
+   if(who&&!mine())who=resolveID(who)
+   if(who&&!mine()){who='';page='login';code='';render();return}
+   if(page==='login'){
+    const keep=$('#reviewer')?.value||'',was=!!$('#rememberMe')?.checked,st=$('#stay')?.checked
+    render();$('#reviewer').value=keep;$('#rememberMe').checked=was;if($('#stay'))$('#stay').checked=st
+    return
+   }
+   if(page==='work'){
+    const active=ui.activeElement
+    const affected=!exact(old.ballots.map(b=>b.rows[code]),state.ballots.map(b=>b.rows[code]))||['awards','owners','checks','aliases'].some(k=>!exact(old[k],state[k]))
+    $('#lineup').innerHTML=lineup();$('#meter').textContent=done()+' / 62';track()
+    if(affected){
+     const focus=active?.id,range=focus==='note'?[active.selectionStart,active.selectionEnd]:null
+     const panelOpen=!!$('#scores .nomination')?.open
+     if(focus==='alias'&&active.value!==active.defaultValue){say('另一个标签已更新，请先核对署名。');return}
+     $('#scores').innerHTML=panel()
+     if(panelOpen&&$('#scores .nomination'))$('#scores .nomination').open=true
+     if(range&&$('#note')){$('#note').focus({preventScroll:true});$('#note').setSelectionRange(...range)}
+    }
+   }else if(page==='ai'){
+     const top=$('.aiSummary')?.scrollTop;$('#aiList').innerHTML=aiRows();if(top)$('.aiSummary').scrollTop=top
+   }else render()
+ }
+ function blockWrites(msg){
+  fault=true;blocked=msg;updateStatus()
+  if(box?.open){say(msg);if($('#saveAlert')){$('#saveAlert').textContent=msg;$('#saveAlert').hidden=false}}
+ }
+ async function sync(){
+  if(!initialized||fault||pending||!reviewData)return
+  const turn=++synced
+  try{
+   const val=localStorage.getItem(storage)
+   if(val===previous)return
+   if(!val)conflict()
+   const doc=await decodeProgress(parse64(val))
+   if(turn!==synced||pending||fault||val!==localStorage.getItem(storage))return
+   const old=state;previous=val;baseline=doc;state=structuredClone(doc)
+   paintExternal(old)
+  }catch{blockWrites('未能读取其他页面的进度，已暂停写入。请先下载加密备份。')}
+ }
+ const withLock=f=>navigator.locks?.request?navigator.locks.request(storage,{mode:'exclusive'},f):f()
+ function persist(replace=false){
+  if(fault){say(blocked);return}
+  const before=baseline,snap=structuredClone(state);baseline=snap;pending++;synced++;updateStatus()
+  save=save.then(()=>withLock(async()=>{
+   if(fault)return
+   for(let tries=0;tries<4;tries++){
+    const raw=localStorage.getItem(storage)
+    if((previous&&!raw)||(replace&&raw!==previous))conflict()
+    const latest=raw?await decodeProgress(parse64(raw)):blank()
+    const doc=replace?validate(snap):mergedChanges(before,snap,latest)
+    const val=b64(await encryptReview(version,doc))
+    if(localStorage.getItem(storage)!==raw)continue
+    localStorage.setItem(storage,val)
+    if(localStorage.getItem(storage)!==val)conflict()
+    previous=val
+    if(pending===1){
+     const old=state;baseline=doc;state=structuredClone(doc)
+     if(!exact(doc,snap))paintExternal(old)
+    }
+    return
+   }
+   conflict()
+  })).catch(err=>blockWrites(err.message==='conflict'?'同一项有冲突，已保留原分。请下载本页备份，刷新后核对。':'保存失败，已暂停写入。请先下载加密备份。')).finally(()=>{pending--;updateStatus();if(!pending)sync()})
  }
  window.addEventListener('beforeunload',ev=>{if(pending||fault){ev.preventDefault();ev.returnValue=''}})
+ window.addEventListener('storage',ev=>{if(ev.key===storage||ev.key===null)sync()})
+ window.addEventListener('pageshow',()=>sync())
+ window.addEventListener('focus',()=>sync())
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()})
  async function init(){
-  if(initialized)return
-  try{const val=localStorage.getItem(storage);if(val)state=await decodeProgress(parse64(val));previous=val}
-  catch{fault=true;say('本机进度未能读取，请保留原数据。')}
-  try{who=sessionStorage.getItem(userKey)||'';if(!mine())who=''}catch{}
+  if(initialized){await save;await sync();return}
+  try{
+   const val=localStorage.getItem(storage)
+   if(val)state=await decodeProgress(parse64(val))
+   baseline=structuredClone(state);previous=val
+  }catch{blockWrites('评分记录无法解密，已保护原始数据，未覆盖。请检查评审入口。')}
   initialized=true
+  if(fault)return
+  who=await remembered()
+  await sync()
  }
+
+
  function mount(){
   if(host)return
   host=document.createElement('div');host.id='pophie-judge';document.body.append(host)
@@ -1577,6 +1720,16 @@ const winterDesk=(()=>{
 #desk .hero:before{content:'✳';position:absolute;top:7%;font-size:32px;left:0;right:0;text-align:center;color:#f6d5a3}
 @media(max-width:720px){#desk .hero{height:min(22dvh,44vw);min-height:0}#desk .hero img{top:57%;clip-path:none}#desk .hero:before,#desk .hero span{display:none}}
 
+#desk .recent{display:grid;gap:6px}
+#desk .recent button{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:8px;overflow-wrap:anywhere}
+#desk .recent small{font-size:12px;white-space:nowrap;color:#2f6659}
+#desk #parts:not(:empty){display:block;color:var(--green);font-weight:600}
+#desk #saveAlert{font-size:13px;background:#fff1e7;color:#992d16;padding:9px 16px}
+#desk .dedupe{width:100%;padding:6px 0}
+#desk .dedupe small,#desk .dedupe button{display:block;margin:5px 0}
+#desk .dedupe button{max-width:100%;overflow-wrap:anywhere}
+#desk #confirmID button{font-weight:650}
+
 
 #desk .entry button.aiPeek{border:none;width:100%;color:var(--green);font-weight:600;background:var(--soft);font-size:14px;min-height:40px;margin:4px 0 2px}
 #desk .aiTop{padding:22px 24px;background:#15483f;color:#fffef6;border-radius:18px}
@@ -1654,11 +1807,12 @@ const winterDesk=(()=>{
  async function open(which='login',id=''){
   mount();target=which==='help'?'login':which
   if(!box.open){priorScroll=document.documentElement.style.overflow;document.documentElement.style.overflow='hidden';box.showModal()}
-  if(id){code=id;filter=term=theme=''}
+  explicit=id||'';if(id){code=id;filter=term=theme=''}
   if(reviewBusy)await reviewBusy
   if(!reviewData){page='gate';render();return}
   await init()
-  if(!code)code=catalog().find(x=>total(x.code)==null)?.code||'A01'
+  if(!id){filter=term=theme='';code=who?firstUnfinished(mine()):''}
+  if(who)explicit=''
   page=target==='ai'?'ai':who?(target==='login'?'work':target):'login';render()
  }
  function gate(){
@@ -1671,10 +1825,11 @@ const winterDesk=(()=>{
   <button type="submit" id="unlock" class="primary">打开图册</button><button type="button" data-a="invite">载入本机邀请文件</button>
   <p class="fine">仅首次需要内部邀请。新设备也可以直接扫评选二维码。</p>`:
   `<label for="reviewer">评委 ID</label><input id="reviewer" maxlength="32" required placeholder="输入名字或代号" autocapitalize="off">
+  <label class="check"><input type="checkbox" id="rememberMe" checked>在此浏览器记住我并继续上次评分</label>
   ${check}<button type="submit" class="primary">进入评选</button>
-  ${reviewData?.critic?'<button type="button" class="aiPeek" data-a="ai">只看 AI 初评与奖项建议 →</button>':''}<div class="recent">${state.ballots.map((b,i)=>`<button type="button" data-a="recent" data-k="${i}">${safe(b.name)}</button>`).join('')}</div>
+  ${reviewData?.critic?'<button type="button" class="aiPeek" data-a="ai">只看 AI 初评与奖项建议 →</button>':''}<div class="recent">${state.ballots.map((b,i)=>`<button type="button" data-a="recent" data-k="${i}"><b>${safe(b.name)}</b><small>${progress(b)}</small></button>`).join('')}</div>
   <p class="fine">ID 用来区分评分。进度保存在此浏览器，换设备请先备份。</p>`}
-  <div role="alert" id="error"></div></form></div>`
+  <div role="alert" id="error">${safe(blocked)}</div></form></div>`
  }
  async function unlock(value){
   const btn=$('#unlock');if(btn.disabled)return;btn.disabled=true;btn.textContent='正在读取图册…'
@@ -1682,27 +1837,79 @@ const winterDesk=(()=>{
   if(ok)await open(target,code)
   else{btn.disabled=false;btn.textContent='打开图册';$('#error').textContent='图册未能打开，请核对内部邀请链接或网络后重试。'}
  }
+ const normalized=s=>s.trim().normalize('NFKC').toLowerCase()
+ function resolveID(n,doc=state){
+   if(doc.ballots.some(b=>b.name===n))return n
+   const alias=doc.former?.find(pair=>pair[0]===n)
+   return alias?.[1]||n
+ }
+ const anotherID=()=>state.ballots.length>1?`<details class="dedupe"><summary>合并我的其他 ID</summary>
+ <small>仅限本人使用过的 ID。保留 ${safe(who)}，评分和备注如有冲突会停止。</small>
+ ${state.ballots.filter(b=>b.name!==who).map(b=>`<button data-a="sameID" data-k="${safe(b.name)}">将 ${safe(b.name)}（${progress(b)}）并入 ${safe(who)}</button>`).join('')}
+ <div id="confirmID"></div></details>`:''
+ async function joinID(id){
+   await save
+   if(fault||pending||!who||id===who)return
+   const draft=structuredClone(state),main=draft.ballots.find(x=>x.name===who),extra=draft.ballots.find(x=>x.name===id)
+   if(!extra||!main)return
+   try{
+    const unify=(a,b,empty)=>{if(a===empty)return b;if(b===empty||a===b)return a;conflict()}
+    for(const [k,v] of Object.entries(extra.rows)){
+     const m=main.rows[k]
+     main.rows[k]=m?{s:m.s.map((n,i)=>unify(n,v.s[i],null)),note:unify(m.note,v.note,''),when:Date.parse(m.when)>Date.parse(v.when)?m.when:v.when}:v
+    }
+    draft.ballots=draft.ballots.filter(x=>x!==extra)
+    draft.former=[...(draft.former||[]).map(([a,b])=>[a,b===id?who:b]),[id,who]]
+    validate(draft)
+   }catch{return say('同一作品有不同评分或备注，已保留两份记录。')}
+   if(localStorage.getItem(storage)!==previous){await sync();return say('另一页已更新，请核对后再合并。')}
+   const old=state;state=draft;persist(true);await save
+   if(fault){state=old;render();return}
+   await remember(who)
+   render();say('合并完成 · '+who+' · '+progress(mine()))
+ }
+ function loginHint(n){
+   const exactID=state.ballots.find(b=>b.name===n)
+   if(exactID)return null
+   const key=normalized(n)
+   const candidates=state.ballots.filter(b=>normalized(b.name)===key||normalized(b.name).split(/[._ -]/)[0]===key)
+   return candidates.length===1?candidates[0]:null
+ }
  async function login(){
-  const n=$('#reviewer').value.trim()
+  const field=$('#reviewer')
+  if(!field||fault){if($('#error'))$('#error').textContent=blocked;return}
+  const n=resolveID(field.value.trim())
   if(/^(ai初评|ai评委|ai)$/i.test(n.replaceAll(/\s/g,''))){$('#error').textContent='这个名称用于 AI 初评，请另取评委 ID。';return}
   if(!validName(n)){$('#error').textContent='请输入 1–32 个字符的评委 ID。';return}
-  who=n
-  if(!mine()){state.ballots.push({name:who,rows:{}});persist()}
-  if($('#stay')?.checked)try{await reviewStore('keep',{file:reviewFile,bytes:reviewCached,key:reviewSecret});reviewRemember=true}catch{say('未能记住图册，下次请用内部入口。')}
-  try{sessionStorage.setItem(userKey,n)}catch{}
+  const similar=loginHint(n)
+  if(similar&&n!==newName){
+   newName=n
+   $('#error').textContent='已有 '+similar.name+'（'+progress(similar)+'），点它即可继续。若要新建另一个 ID，请再次进入。'
+   return
+  }
+  const keep=$('#rememberMe')?.checked,saveAccess=$('#stay')?.checked
+  who=n;newName=''
+  if(!mine()){explicit=explicit||code;state.ballots.push({name:who,rows:{}});persist()}
+  if(saveAccess)try{await reviewStore('keep',{file:reviewFile,bytes:reviewCached,key:reviewSecret});reviewRemember=true}catch{say('未能记住图册，下次请用内部入口。')}
+  await remember(who,!!keep)
+  theme=filter=term=''
+  code=explicit||firstUnfinished(mine());explicit=''
   page=target==='login'?'work':target;render()
  }
+
+
  function toolbar(){
   return `<header><button data-a="exit">← 看板</button><b>圣诞评选</b><div class="spacer"></div><span id="status">${statusText()}</span><button data-a="switch" title="切换评委">${safe(who)} ⇄</button><button data-a="tools">备份</button></header>
   <nav>${[['work','逐件评分'],['rank','综合排名'],['awards','拟奖名单'],['ai','AI 初评']].map(([k,n])=>`<button data-a="${k}" aria-pressed="${page===k||page==='preview'&&k==='awards'}">${n}</button>`).join('')}<div class="spacer"></div><span id="meter">${done()} / 62</span></nav>
-  <div id="tools" hidden><button data-a="backup">下载加密备份</button><button data-a="import">合并评分</button><button data-a="resume">恢复全部进度</button><button data-a="csv">导出评分 CSV</button><small>换设备请用加密备份。CSV 含评委信息，仅供内部使用。</small></div>`
+  <div id="saveAlert" role="alert" ${fault?'':'hidden'}>${safe(blocked)}</div>
+  <div id="tools" hidden><button data-a="backup">下载加密备份</button><button data-a="import">合并评分</button><button data-a="resume">恢复全部进度</button><button data-a="csv">导出评分 CSV</button><small>同一浏览器自动保存。换设备请先下载加密备份，再合并评分。</small>${anotherID()}</div>`
  }
  const cur=()=>catalog().find(z=>z.code===code)
  const subset=()=>catalog().filter(x=>(!theme||theme===x.type)&&(!filter||(filter==='todo'?total(x.code)==null:filter==='done'?total(x.code)!=null:filter==='flag'?!approved(x):x.photos.length>0))&&[x.title,x.code,x.by,x.src,x.desc].join(' ').toLowerCase().includes(term.trim().toLowerCase()))
  const select=(id,label,vals,value)=>`<select id="${id}" aria-label="${label}">${vals.map(([k,t])=>`<option value="${k}"${k===value?' selected':''}>${t}</option>`).join('')}</select>`
  const options=()=>`<div class="filters"><input id="findWork" type="search" aria-label="查找作品" placeholder="编号、作者或标题" value="${safe(term)}">${select('theme','投稿主题',[['','全部主题'],['故事','故事'],['穿搭','穿搭'],['来信','来信']],theme)}${select('filter','筛选作品',[['','全部作品'],['todo','未评完'],['done','已评分'],['flag','待核对'],['photo','有图片']],filter)}</div>`
  const alt=x=>x.photos.length?`<img alt="" src="${safe(x.photos[0])}">`:`<i class="letter">${safe(x.type)}</i>`
- const lineup=()=>subset().map(x=>`<button class="piece" aria-current="${x.code===code}" data-a="piece" data-k="${x.code}">${alt(x)}<span><small>${x.code} · ${safe(x.by)} ${approved(x)?'':'待核'}</small><b>${safe(x.title)}</b></span><strong>${num(total(x.code))}</strong></button>`).join('')||'<button data-a="reset">清除筛选</button>'
+ const lineup=()=>subset().map(x=>`<button class="piece" aria-current="${x.code===code}" data-a="piece" data-k="${x.code}">${alt(x)}<span><small>${x.code} · ${safe(x.by)} ${approved(x)?'':'待核'}</small><b>${safe(x.title)}</b></span><strong>${partial(x.code)}</strong></button>`).join('')||'<button data-a="reset">清除筛选</button>'
  function track(){const item=$('.piece[aria-current=true]'),el=$('#lineup');if(item&&el){el.scrollLeft=item.offsetLeft-el.offsetLeft-20;el.scrollTop=item.offsetTop-el.offsetTop-40}}
  function applyFilters(){const list=subset();if(!list.some(x=>x.code===code))code=list[0]?.code||''
   $('#lineup').innerHTML=lineup();$('#preview').innerHTML=article();$('#scores').innerHTML=panel();track()
@@ -1735,7 +1942,7 @@ const winterDesk=(()=>{
  }
  function panel(){
   const x=cur();if(!x)return ''
-  return `<div class="scoretotal"><div><small>我的评分 · ${code}</small><div><strong id="total">${num(total(code))}</strong> / 100</div></div><button data-a="clear">清空本件</button></div>
+  return `<div class="scoretotal"><div><small>我的评分 · ${code}</small><div><strong id="total">${num(total(code))}</strong> / 100<small id="parts">${total(code)==null&&vote(code)?"已填 "+partial(code)+" 项":""}</small></div></div><button data-a="clear">清空本件</button></div>
   <div class="scales">${dimensions.map(([t,d,w],i)=>`<fieldset><legend>${t}<small>${w}%</small></legend><p>${d}</p><div>${[0,1,2,3,4,5].map(n=>`<button data-a="score" data-k="${i}-${n}" aria-pressed="${vote(code)?.s[i]===n}" aria-label="${t} ${n} 分">${n}</button>`).join('')}</div></fieldset>`).join('')}</div>
   <small>每项 0–5 分，四项评完自动折算为百分制。</small>
   <textarea id="note" rows="2" maxlength="1500" placeholder="内部备注（选填）" aria-label="评分备注">${safe(vote(code)?.note||'')}</textarea>
@@ -1816,7 +2023,7 @@ async function aiAction(a,k,b){
  if(a==='aiScope'||a==='aiReset'){aiScope=k||'all';aiQuery=aiType='';aiReturn=0;render();return}
  const x=catalog().find(z=>z.code===k)
  if(a==='aiLogin'||a==='aiWork'){
-  rememberAI();target='login';theme=filter=term='';if(x)code=x.code
+  rememberAI();target='login';theme=filter=term='';explicit=x?.code||'';code=explicit||(who?firstUnfinished(mine()):'')
   page=who?'work':'login';render();return
  }
  if(a==='aiImage'&&x){const i=Number(b.dataset.i||0);showZoom(x.photos[i],x.title,x.photos,i);return}
@@ -1914,11 +2121,11 @@ async function restore(el){
  let a=await decodeProgress(await f.arrayBuffer())
  if(mode==='resume'){
  if(!confirm('用这份备份替换本机全部评分和拟奖记录？请先备份当前进度。'))return
- state=a;who='';sessionStorage.removeItem(userKey);target='login';page='login'
+ state=a;who='';code=explicit='';await remember('');target='login';page='login'
  }else{
  const draft=structuredClone(state)
  for(const b of a.ballots){
- const old=draft.ballots.find(v=>v.name===b.name)
+ const old=draft.ballots.find(v=>v.name===resolveID(b.name,draft))
  if(!old){draft.ballots.push(b);continue}
  for(const [k,v]of Object.entries(b.rows)){
  if(!old.rows[k]||Date.parse(v.when)>Date.parse(old.rows[k].when))old.rows[k]=v
@@ -1926,18 +2133,21 @@ async function restore(el){
  if(!confirm('合并 '+a.ballots.length+' 个评委 ID 的评分？同 ID 同作品保留较新的记录，拟奖名单不变。'))return
  state=validate(draft)
  }
- persist();render();say('已读取加密备份。')
+ persist(mode==='resume');await save;render();say(fault?blocked:'已读取加密备份。')
  }catch{say('读取失败。请使用本次圣诞评选的有效备份。')}finally{el.value=''}
 }
 async function act(a,k,b){
  if(a==='exit'){box.close();return}
+ if(fault&&['clear','score','award','unaward','recent','import','resume','joinID'].includes(a))return say(blocked)
  if(a==='recent'){$('#reviewer').value=state.ballots[+k].name;await login();return}
  if(a==='invite'){$('#invite').click();return}
  if(a.startsWith('ai')){await aiAction(a,k,b);return}
  if(!who)return
- if(a==='switch'){target='login';page='login';who='';try{sessionStorage.removeItem(userKey)}catch{}render();return}
+ if(a==='switch'){await save;target='login';page='login';who='';newName=explicit=term=theme=filter='';await remember('');render();return}
+ if(a==='sameID'){$('#confirmID').innerHTML=`<button type="button" class="primary" data-a="joinID" data-k="${safe(k)}">确认是同一人，保留 ${safe(who)}</button>`;return}
+ if(a==='joinID'){await joinID(k);return}
  if(a==='tools'){$('#tools').hidden=!$('#tools').hidden;return}
- if(a==='backup'){blobSave('christmas-2026-'+Date.now()+'.pophie',await encryptReview(version,state),'application/octet-stream');return}
+ if(a==='backup'){await save;blobSave('christmas-2026-'+Date.now()+'.pophie',await encryptReview(version,state),'application/octet-stream');return}
  if(a==='import'||a==='resume'){mode=a;$('#restore').click();return}
  if(a==='csv'||a==='list'){csv(a==='list');return}
  if(a==='copy'){try{await navigator.clipboard.writeText($('#announce').value);say('已复制，尚未发布。')}catch{$('#announce').select()}return}
@@ -1958,7 +2168,8 @@ async function act(a,k,b){
  edit().s[i]=n;persist()
  for(const btn of b.parentElement.children)btn.setAttribute('aria-pressed',btn===b)
  $('#total').textContent=num(total(code));$('#meter').textContent=done()+' / 62'
- const item=$('.piece[data-k="'+code+'"] strong');if(item)item.textContent=num(total(code))
+ const item=$('.piece[data-k="'+code+'"] strong');if(item)item.textContent=partial(code)
+ $('#parts').textContent=total(code)==null?'已填 '+partial(code)+' 项':''
  return}
  if(a==='thumbnail'){
  const img=$('.frame');img.dataset.k=k;img.querySelector('img').src=cur().photos[k]
@@ -1970,7 +2181,7 @@ async function act(a,k,b){
  if(a==='award'){award(k);return}
  if(a==='unaward'){delete state.awards[k];persist();if(page==='work')openDecide();else render();return}
 }
-return {open}
+return {open,forget:()=>remember('')}
 })()
 
 
