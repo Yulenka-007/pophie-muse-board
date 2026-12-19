@@ -1197,11 +1197,13 @@ const holidayStorage='radar-review-christmas-2026',reviewText=new TextEncoder(),
 const parse64=s=>Uint8Array.from(atob(s.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0))
 const reviewRow=id=>reviewData?.rows[id]||{},viewLabel=x=>x==='OOTD'?'穿搭':x
 let reviewCached=null,reviewKey='',reviewState='public',reviewData=null,reviewSecret=null,reviewRemember=false,reviewBusy=null
-const juryRoute=base+'/judge',criticURL=base+'/ai',reviewToken=location.hash.match(/^(#(?:results(?:\/christmas-2026)?|christmas-2026(?:\/(?:judge|ai|stories|ootd|letters))?))~([\w-]{43})$/)
+const teamRoute=base+'/team',juryRoute=base+'/judge',criticURL=base+'/ai',reviewToken=location.hash.match(/^(#(?:results(?:\/christmas-2026)?|christmas-2026(?:\/(?:judge|team|ai|stories|ootd|letters))?))~([\w-]{43})$/)
+let directTeam=(reviewToken?.[1]||location.hash)===teamRoute
 let directJudge=(reviewToken?.[1]||location.hash)===juryRoute
 let directAI=(reviewToken?.[1]||location.hash)===criticURL
 if(reviewToken)reviewKey=reviewToken[2]
-if(directJudge||directAI||reviewToken)history.replaceState(null,'',(directJudge||directAI)?base:reviewToken[1])
+if(directTeam)history.replaceState(null,'',base)
+else if(directJudge||directAI||reviewToken)history.replaceState(null,'',(directJudge||directAI)?base:reviewToken[1])
 if(!reviewKey)try{reviewKey=sessionStorage.getItem(holidayStorage)||''}catch{}
 if(reviewKey)reviewState='loading'
 const photoIds=new Map(),assetPromises=new Map(),photoBatches=new Map()
@@ -1247,7 +1249,7 @@ function reportStrip(){
  const ok=!!reviewData
  return `<section class="holidayUpdate winterAccess"><div class="winterIntro"><b>圣诞评选</b><span>12 月 17 日已截止　·　62 件候选　·　34 个署名组</span>
  <small>${ok?Object.values(reviewData.rows).filter(x=>x.photos?.length).length+' 件有图，含 '+Object.values(reviewData.rows).reduce((n,x)=>n+(x.photos?.length||0),0)+' 张配图及视频封面。另有 '+Object.values(reviewData.rows).reduce((n,x)=>n+(x.movieIds?.length||(x.clip?1:0)),0)+' 段视频可直接播放，'+Object.values(reviewData.rows).filter(x=>x.outsideClip).length+' 件需到原站观看。':reviewState==='loading'?'正在载入投稿配图…':reviewState==='error'?'未能加载图册，请检查网络或使用完整内部链接。':'投稿配图仅向团队开放。首次使用请打开内部链接。'}</small></div>
- <div class="winterActions">${ok&&reviewData.critic?'<button data-winter="ai">AI 初评 · 62 件</button>':''}<button data-winter="login">${icon('trophy')}${ok?'进入评分':'看图与评分'}</button>${ok?'<button data-winter="rank">综合排名</button><button data-winter="awards">拟奖名单</button>':'<button data-winter="help">打开内部图册</button>'}</div>
+ <div class="winterActions">${ok&&reviewData.critic?'<button data-winter="ai">AI 初评 · 62 件</button>':''}<button data-winter="login">${icon('trophy')}${ok?'进入评分':'看图与评分'}</button>${ok?'<button data-winter="team">评分看板</button><button data-winter="awards">拟奖名单</button>':'<button data-winter="team">评分看板</button><button data-winter="help">打开内部图册</button>'}</div>
  <details><summary>收录口径与评选工具</summary><p>12 月 18 日按北京时间核对。社区截至 10:48，Discord 10:57，YouTube 11:17，其他渠道 11:18 前。86 条出处按同一作品合并，含 4 件待核。另有 1 件迟交、3 件早期视频单列。所有人都可参评，持有情况只用于分奖。</p>${ok?'<button data-judging>旧版初审表</button> <button data-teamlock>退出并忘记此设备</button>':''}</details></section>`
 }
 function refreshWinter(){
@@ -1298,7 +1300,7 @@ async function loadHoliday(code='',remember=false){
  refreshWinter()
  return !!reviewData
  })()
- try{return await reviewBusy}finally{reviewBusy=null;if(directAI){directAI=false;winterDesk.open('ai')}else if(directJudge){directJudge=false;const item=new URLSearchParams(location.search).get('work');winterDesk.open('login',fullSet.some(r=>r[6]===item)?item:'')}}
+ try{return await reviewBusy}finally{reviewBusy=null;if(directTeam){directTeam=false;winterDesk.open('team')}else if(directAI){directAI=false;winterDesk.open('ai')}else if(directJudge){directJudge=false;const item=new URLSearchParams(location.search).get('work');winterDesk.open('login',fullSet.some(r=>r[6]===item)?item:'')}}
 }
 root.addEventListener('click',async e=>{
  const b=e.target.closest('[data-winter]')
@@ -1311,7 +1313,7 @@ root.addEventListener('click',async e=>{
  const play=e.target.closest('[data-winterplay]')
  if(play)playWinterClip(play,play.dataset.winterplay)
 })
-addEventListener('hashchange',()=>{if(location.hash===criticURL){history.replaceState(null,'',base);show();winterDesk.open('ai');return}if(location.hash===juryRoute){history.replaceState(null,'',base);show();winterDesk.open('login')}})
+addEventListener('hashchange',()=>{if(location.hash===teamRoute){history.replaceState(null,'',base);show();winterDesk.open('team');return}if(location.hash===criticURL){history.replaceState(null,'',base);show();winterDesk.open('ai');return}if(location.hash===juryRoute){history.replaceState(null,'',base);show();winterDesk.open('login')}})
 
 
 // The only playable items come from the private clip index. A still never counts as a playable video.
@@ -1557,11 +1559,11 @@ const winterDesk=(()=>{
  const catalog=()=>fullSet.map(r=>({...reviewRow(r[9].id),id:r[9].id,code:r[6],title:reviewRow(r[9].id).title||r[1],desc:reviewRow(r[9].id).desc||r[2],type:viewLabel(r[0]),src:r[4],date:r[9].date,perm:permission(r[9].id)})).sort((a,b)=>a.code.localeCompare(b.code))
  const digit=v=>Number.isInteger(v)&&v>=0&&v<=5
  const points=v=>v?.s?.length===4&&v.s.every(digit)?v.s.reduce((t,x,i)=>t+x*dimensions[i][2]/5,0):null
- const mine=()=>state.ballots.find(b=>b.name===who),vote=k=>mine()?.rows[k],total=k=>points(vote(k)),ballots=k=>state.ballots.filter(b=>points(b.rows[k])!=null)
+ const mine=()=>state.ballots.find(b=>b.name===who),vote=k=>mine()?.rows[k],total=k=>points(vote(k)),ballots=k=>teamBallots().filter(b=>points(b.rows[k])!=null)
  const average=k=>{const a=ballots(k);return a.length?a.reduce((s,b)=>s+points(b.rows[k]),0)/a.length:null}
  const group=x=>'g'+x.group,num=v=>v==null?'—':Number(v.toFixed(2)).toString(),approved=x=>!x.flag||state.checks[x.code]===true
  const sorted=()=>catalog().map(x=>({...x,avg:average(x.code)})).filter(x=>x.avg!=null).sort((a,b)=>b.avg-a.avg||a.code.localeCompare(b.code))
- const awards=()=>prizes.map(([kind,label,max,owner])=>({kind,label,max,owner,items:sorted().filter(x=>state.awards[x.code]===kind)}))
+ const awards=()=>prizes.map(([kind,label,max,owner])=>({kind,label,max,owner,items:catalog().filter(x=>state.awards[x.code]===kind).map(x=>({...x,avg:average(x.code)})).sort((a,b)=>(b.avg??-1)-(a.avg??-1))}))
  const done=()=>Object.values(mine()?.rows||{}).filter(x=>points(x)!=null).length,stamp=()=>new Date().toISOString(),titleName=x=>state.aliases[group(x)]||x.by
 // A receipt belongs to one reviewer and one exact set of marks, regardless of the view filters.
 const workCodes=fullSet.map(r=>r[6]).sort()
@@ -1578,12 +1580,12 @@ function reconcileReceipt(b){
  if(b.submission!==undefined&&!receipt(b))delete b.submission
 }
 function finishLabel(){
- return receipt(mine())?'已提交':'提交评分'
+ return teamSent()?'已提交':receipt(mine())?'同步评分':'提交评分'
 }
 function refreshFinish(){
  const send=$('#submitReview')
  if(!send)return
- const current=receipt(mine()),complete=done()===workCodes.length
+ const current=teamSent(),complete=done()===workCodes.length
  send.textContent=finishLabel()
  send.dataset.phase=current?'sent':complete?'ready':'check'
  send.title=current?'查看提交记录':'检查全部作品并提交评分'
@@ -1594,7 +1596,7 @@ function refreshFinish(){
    next.dataset.finish=last?'yes':'no'
  }
 }
-let finalizing=false,checkedMarks='',checkedName=''
+let finalizing=false,checkedMarks='',checkedName='',checkedRevision=0
 function showFinish(content,kind){
  const sheet=$('#finishSheet')
  if(!box.open)return
@@ -1614,7 +1616,7 @@ function checkReview(){
  const works=catalog(),gaps=works.map(x=>({...x,gaps:missingFor(b,x.code)})).filter(x=>x.gaps.length)
  const n=works.length,missing=gaps.reduce((s,x)=>s+x.gaps.length,0)
  checkedMarks='';checkedName=''
- if(receipt(b))return showReceipt(false)
+ if(teamSent(b))return showReceipt(false)
  if(gaps.length){
    showFinish(closeFinish+'<div class="finishOverline">评分检查　·　'+safe(who)+'</div>'+finishHeading('还有 '+gaps.length+' 件没评完')+
    '<p>已评完 '+(n-gaps.length)+' / '+n+' 件，剩余 '+missing+' 个评分项。</p>'+
@@ -1622,11 +1624,11 @@ function checkReview(){
    '<div class="finishActions"><button data-a="closeReview">返回</button><button data-a="startGaps" data-k="'+gaps[0].code+'" class="primary">从 '+gaps[0].code+' 开始补评 →</button></div>','gaps')
    return
  }
- checkedMarks=markSet(b);checkedName=who
+ checkedMarks=markSet(b);checkedName=who;checkedRevision=teamPeer(who)?.rev||0
  const counts=['故事','穿搭','来信'].map(t=>'<div><b>'+works.filter(x=>x.type===t).length+'</b>'+t+'</div>').join('')
  showFinish(closeFinish+'<div class="finishOverline">评分检查　·　'+safe(who)+'</div>'+finishHeading(n+' 件全部评完了')+
  '<p>已核对 '+n*dimensions.length+' 个评分项，没有遗漏。</p><div class="finishCounts">'+counts+'</div>'+
- '<p class="fine">提交记录会加密保存在此浏览器。改分后可重新提交，不会自动公布获奖名单。</p>'+
+ '<p class="fine">'+(teamOffline?'离线版仅在本机保存，需在在线版导入并同步。':'确认后，受邀评委可看到你的 ID 和各项评分。个人备注保留在本机。'+(checkedRevision?'重新提交将替换本人上次评分。':''))+'</p>'+
  '<div class="finishActions"><button data-a="closeReview">再看一下</button><button data-a="confirmReview" class="primary">确认提交</button></div>','ready')
 }
 function showReceipt(animate){
@@ -1641,14 +1643,14 @@ function showReceipt(animate){
  '<svg viewBox="0 0 88 88" fill="none"><circle cx="44" cy="44" r="39" fill="#124d40"/><circle cx="44" cy="44" r="34" stroke="#e4bf78" stroke-width="1"/><path d="M27 44l11 11 23-24" stroke="#fff8e9" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/><path d="M73 0l3.4 10L87 14l-10.6 3.6L73 28l-3.6-10.4L59 14l10.4-4z" fill="#e5af4c"/></svg></div>'
  showFinish(closeFinish+check+finishHeading(animate?'完成啦！':'评分已提交')+
  '<p class="finishDone">'+workCodes.length+' 件评分已提交</p><p>'+safe(who)+'　·　'+safe(date)+'</p>'+
- '<p class="fine">已在本机加密保存。跨设备汇总请下载评分文件。</p>'+
- '<div class="finishActions"><button data-a="downloadReview">下载我的评分</button><button data-a="finishRank" class="primary">查看综合排名 →</button></div>','success')
+ '<p class="fine">'+(teamOffline?'此份评分仅保存在本机。':'已加入团队综合分。改分后需重新提交。换设备前请下载个人评分文件。')+'</p>'+
+ '<div class="finishActions"><button data-a="downloadReview">下载我的评分</button><button data-a="finishRank" class="primary">查看评分看板</button></div>','success')
 }
 async function finishAction(a,k){
  const sheet=$('#finishSheet')
  if(finalizing)return
  if(a==='closeReview'){sheet.close();return}
- if(a==='finishRank'){sheet.close();page='rank';view='all';render();return}
+ if(a==='finishRank'){sheet.close();page='team';view='all';render();return}
  if(a==='goGap'||a==='startGaps'){
    sheet.close();theme=term='';filter='todo';page='work'
    code=total(k)==null?k:workCodes.find(v=>total(v)==null)
@@ -1681,7 +1683,15 @@ async function finishAction(a,k){
  try{
    await save;await sync()
    if(fault||pending||who!==reviewer||markSet(mine())!==expected)return finishIssue(blocked||'评分已变动，请重新核对后提交。')
-   if(!receipt(mine())){
+   if(!teamOffline){
+     if(!await teamFetch(true))return finishIssue('暂时无法连接团队。评分已保存在本机，请联网后再提交。')
+     if(who!==reviewer||markSet(mine())!==expected)return finishIssue('本机评分已变化，请重新检查。')
+     const existing=teamPeer(who)
+     if(existing&&existing.submission.marks!==expected&&!mine().writer)return finishIssue('该 ID 已在其他设备提交。如需改分，请导入原设备的个人评分文件，或使用自己的 ID。')
+     if((existing?.rev||0)!==checkedRevision&&existing?.submission.marks!==expected)return finishIssue('团队评分已经更新，请重新确认。')
+   }
+   if(!receipt(mine())||(!teamOffline&&!mine().writer)){
+     if(!teamOffline&&!mine().writer)mine().writer=asURL(crypto.getRandomValues(new Uint8Array(32)))
      // Let the existing encrypted writer serialize this change with autosave and other tabs.
      mine().submission={at:stamp(),marks:expected}
      persist()
@@ -1692,9 +1702,297 @@ async function finishAction(a,k){
    if(fault||pending||who!==reviewer||receipt(mine())?.marks!==expected||!previous||previous!==localStorage.getItem(storage)){
      return finishIssue(blocked||'另一页已更新评分，请核对后重新提交。')
    }
+   if(!teamOffline){
+     try{await teamSubmit(structuredClone(mine()),checkedRevision)}
+     catch(e){
+       refreshFinish()
+       return finishIssue(/^(该 ID|评分已有|团队已有|当前设备|评分已变动)/.test(e.message)?e.message:'评分已在本机保存，尚未确认团队收到。请刷新看板后再试。')
+     }
+     await sync()
+     if(who!==reviewer||!teamSent()||receipt(mine())?.marks!==expected)return finishIssue('团队已收到上次确认的分数。本机评分已变动，请重新核对。')
+   }
    refreshFinish();showReceipt(true)
  }catch{finishIssue('无法确认本机保存结果。请先备份评分，再重新检查。')}
  finally{finalizing=false;checkedMarks='';checkedName=''}
+}
+
+// Submissions are separate from private drafts. The relay receives an opaque slot,
+// an encrypted compact list of scores, and a per-ballot write capability.
+const juryURL='https://pophie-jury-2026.teal-loach-1320.chatgpt.site/api/review'
+const teamOffline=location.protocol==='file:'
+const teamCfg='mddp_ajzP3zv_cVb2nrsx9-3Jo-yZWzaUIOY8T8jOIoz-vetHXqkR_dsD7UxPX13WUri6GNTtnGIMHi2YRuRbXKCnHVGAYR_ln0yxWbZkiuEKuzpevIy6fY2WOfkDG7QG6H3JtaUCzhbxBx2qlb2LGwmi-TYIceM1uSBsmDxw424oulPPrPdSenr'
+const teamLabel='jury-invite-1', teamData='jury-receipt-1/'
+let teamConfig,teamCurrent=[],teamTime=0,teamLoading=null,teamError='',teamEpoch=0
+const asURL=bytes=>b64(bytes).replaceAll('+','-').replaceAll('/','_').replaceAll('=','')
+const teamCanonical=n=>['jennie.liu','jennie'].includes(normalized(n))?'Jennie':n.trim().normalize('NFKC')
+const teamMineName=()=>teamCanonical(who)
+const teamBallots=()=>teamOffline?state.ballots.filter(b=>receipt(b)):teamCurrent
+const teamPeer=name=>teamBallots().find(b=>normalized(b.name)===normalized(teamCanonical(name)))
+const teamSent=(b=mine())=>!!(b&&receipt(b)&&teamPeer(b.name)?.submission.marks===receipt(b).marks)
+async function teamAccess(){
+ if(!reviewData||!reviewSecret||teamOffline)throw Error('本机离线版')
+ if(!teamConfig)teamConfig=JSON.parse(new TextDecoder().decode(await decryptReview(teamLabel,parse64(teamCfg))))
+ return teamConfig
+}
+async function teamSlot(token,id){
+ return asURL(new Uint8Array(await crypto.subtle.digest('SHA-256',reviewText.encode('pophie/winter2026/'+token+'/'+normalized(teamCanonical(id))))))
+}
+async function teamRequest(msg){
+ const access=(await teamAccess()).token
+ const stop=new AbortController(),timer=setTimeout(()=>stop.abort(),13000)
+ try{
+  const response=await fetch(juryURL,{method:'POST',body:JSON.stringify({access,...msg}),cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:stop.signal,headers:{'Content-Type':'text/plain;charset=UTF-8'}})
+  const data=await response.json()
+  if(response.status===409)throw Error(data.reason==='owner'?'该 ID 已在其他设备提交。请在原设备改分，或导入该评委的个人评分文件。':'评分已有更新，请刷新看板，核对后再提交。')
+  if(!response.ok||!data.ok)throw Error()
+  return data
+ }finally{clearTimeout(timer)}
+}
+async function teamRead(rec,token){
+ const {slot,box,rev,changed}=rec
+ if(!/^[\w-]{43}$/.test(slot)||!Number.isSafeInteger(rev)||rev<1||!Number.isSafeInteger(changed))throw Error()
+ const info=JSON.parse(new TextDecoder().decode(await decryptReview(teamData+slot+'/'+rev,parse64(box))))
+ if(!validName(info.name)||await teamSlot(token,info.name)!==slot||!Array.isArray(info.values)||info.values.length!==workCodes.length)throw Error()
+ const rows={},at=new Date(changed).toISOString()
+ for(let i=0;i<workCodes.length;i++){
+  const k=workCodes[i],v=info.values[i]
+  if(typeof v!=='string'||v.slice(0,3)!==k||!/^[0-5]{4}$/.test(v.slice(3)))throw Error()
+  rows[k]={s:v.slice(3).split('').map(Number),when:at,note:''}
+ }
+ const b={name:teamCanonical(info.name),rows,rev,slot}
+ b.submission={at,marks:markSet(b)}
+ if(!receipt(b))throw Error()
+ return b
+}
+function teamWhen(){
+ if(teamOffline)return '离线版 · 仅本机'
+ if(teamError)return teamError
+ if(teamLoading||!teamTime)return '正在同步…'
+ const d=new Date(teamTime)
+ return '已同步 '+d.toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false})
+}
+function teamSyncControls(){
+ return '<small class="teamStamp" role="status"'+(teamError?' data-warn':'')+'>'+safe(teamWhen())+'</small>'+
+  (teamOffline?'':('<button data-a="teamRefresh" '+(teamLoading?'disabled':'')+'>刷新</button><button data-a="teamInvite" class="primary">复制评委邀请</button>'))+
+  (who?'<button data-a="rank">排名与拟奖</button>':'')
+}
+function teamPaint(changed=false){
+ if(!box?.open)return
+ updateStatus();refreshFinish()
+ if(page==='team'){
+   const controls=$('.teamActions');if(controls)controls.innerHTML=teamSyncControls()
+   if(changed)teamTableUpdate()
+ }else if(page==='work'){
+   if($('#teamAtWork'))$('#teamAtWork').innerHTML=teamAtWork()
+ }else if(page==='rank'&&changed){
+   const list=$('.summary'),pos=list?.scrollTop||0,opened=$$('.ranking details[open]').map(el=>el.closest('article').querySelector('button').dataset.k)
+   render()
+   for(const id of opened){const details=$('.ranking button[data-k="'+id+'"]')?.closest('article')?.querySelector('details');if(details)details.open=true}
+   if($('.summary'))$('.summary').scrollTop=pos
+ }
+}
+function teamFetch(force=false){
+ if(teamOffline||!reviewData||!box?.open)return Promise.resolve(false)
+ if(teamLoading)return teamLoading
+ if(!force&&Date.now()-teamTime<14000)return Promise.resolve(!teamError)
+ const epoch=++teamEpoch
+ let dirty=false
+ teamError=''
+ teamLoading=(async()=>{
+  const cfg=await teamAccess(),set=await teamRequest({op:'list'})
+  if(!Array.isArray(set.rows)||set.rows.length>150)throw Error()
+  const entries=await Promise.allSettled(set.rows.map(v=>teamRead(v,cfg.token)))
+  const next=entries.filter(v=>v.status==='fulfilled').map(v=>v.value)
+  if(epoch!==teamEpoch)return false
+  if(new Set(next.map(x=>normalized(x.name))).size!==next.length||teamCurrent.some(x=>!next.some(y=>y.slot===x.slot&&y.rev>=x.rev)))throw Error()
+  dirty=!exact(teamCurrent.map(x=>[x.slot,x.rev]),next.map(x=>[x.slot,x.rev]))
+  teamCurrent=next;teamTime=Date.now();teamError=entries.length===next.length?'':'有评分未能读取，暂仅展示已核实的分数'
+  return true
+ })().catch(()=>{if(epoch===teamEpoch)teamError=teamTime?'同步失败，显示上次结果':'暂未连上团队，点击刷新';return false})
+ .finally(()=>{if(epoch===teamEpoch){teamLoading=null;teamPaint(dirty)}})
+ teamPaint()
+ return teamLoading
+}
+async function teamSubmit(b,prior){
+ const current=teamPeer(b.name),cfg=await teamAccess(),name=teamCanonical(b.name)
+ if(current?.submission.marks===receipt(b).marks)return
+ const rev=current?.rev||0
+ if(rev!==prior)throw Error('团队已有较新提交，请重新核对。')
+ if(!b.writer)throw Error('当前设备没有该评分的修改凭证。请从原设备导出个人评分并合并。')
+ const slot=await teamSlot(cfg.token,name)
+ const content={name,values:workCodes.map(k=>k+b.rows[k].s.join(''))}
+ const box=asURL(await encryptReview(teamData+slot+'/'+(rev+1),content))
+ if(pending||who!==b.name||receipt(mine())?.marks!==receipt(b)?.marks||previous!==localStorage.getItem(storage))throw Error('评分已变动，请重新核对。')
+ const result=await teamRequest({op:'put',slot,rev,box,writer:b.writer})
+ if(result.rev!==rev+1)throw Error()
+ const confirmed=await teamRead({slot,rev:result.rev,box,changed:result.changed},cfg.token)
+ teamEpoch++;teamLoading=null
+ teamCurrent=teamCurrent.filter(t=>t.slot!==slot).concat(confirmed)
+ teamTime=Date.now()
+ teamPaint(true)
+}
+function teamAtWork(){
+ const a=teamBallots(),n=a.length,k=code
+ const label=teamError?'同步待重试':n?'综合 '+num(a.reduce((s,b)=>s+points(b.rows[k]),0)/n)+' · '+n+' 人':'暂无团队提交'
+ return '<button data-a="team" class="teamMini"><span>评分看板</span><span>'+label+'　·　AI '+num(gradeAI(k))+'</span></button>'
+}
+async function teamCopy(){
+ try{
+  const config=await teamAccess()
+  const url='https://yulenka-007.github.io/pophie-muse-board/radar/?v=team1219#christmas-2026/judge~'+config.invite
+  await navigator.clipboard.writeText(url)
+  say('已复制评委邀请，含内部图册权限，仅转给参与评选的同事。')
+ }catch{
+   if(!teamConfig?.invite)return say('复制失败，请重新打开评选邀请。')
+   const panel=$('.teamActions')
+   if(!panel)return
+   const input=document.createElement('input');input.type='text';input.readOnly=true;input.setAttribute('aria-label','仅供评委的内部邀请')
+   input.value='https://yulenka-007.github.io/pophie-muse-board/radar/?v=team1219#christmas-2026/judge~'+teamConfig.invite
+   panel.append(input);input.focus();input.select();say('请复制选中的内部邀请，仅转给参与评选的同事。')
+  }
+}
+function teamHooks(){
+ if(!teamOffline&&reviewData&&['work','team','rank','awards'].includes(page))teamFetch()
+}
+setInterval(()=>{if(!document.hidden&&box?.open&&['team','rank'].includes(page)&&!finalizing)teamFetch(true)},30000)
+for(const ev of ['focus','online','pageshow'])window.addEventListener(ev,()=>{if(!document.hidden&&box?.open&&!finalizing)teamHooks()})
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&box?.open&&!finalizing)teamHooks()})
+
+// Read-only projection. Drafts, submitted human marks and the AI reference stay separate.
+const teamTableState={reviewer:'',query:'',type:'',order:'avg',expanded:new Set()}
+function teamTableModel(){
+ const me=who&&normalized(teamMineName()||who)
+ const submitted=teamBallots(),shared=me?submitted.find(b=>normalized(b.name)===me):null
+ const peers=submitted.filter(b=>b!==shared).sort((a,b)=>a.name.localeCompare(b.name,'zh-CN'))
+ const works=catalog().map(x=>{
+  const k=x.code,prior=shared?.rows[k],local=who?vote(k):null
+  const hasLocal=!!local?.s?.some(digit)
+  const draft=hasLocal&&(!prior||!exact(local.s,prior.s))
+  const marks=submitted.map(b=>points(b.rows[k])).filter(n=>n!=null)
+  const avg=marks.length?marks.reduce((sum,n)=>sum+n,0)/marks.length:null
+  const spread=marks.length>1?Math.max(...marks)-Math.min(...marks):null
+  return {x,avg,spread,ai:gradeAI(k),prior,local,draft,score:hasLocal?total(k):points(prior),count:marks.length}
+ })
+ const ranked=works.filter(w=>w.avg!=null).sort((a,b)=>b.avg-a.avg)
+ for(const w of ranked)w.place=ranked.findIndex(t=>t.avg===w.avg)+1
+ return {submitted,shared,peers,works}
+}
+function teamTableSummary({works,submitted,shared}){
+ const n=works.length,count=who?done():0,changed=works.some(w=>w.draft)
+ const message=!shared?(count===n?'已评完，待提交':'本机进度'):changed?'有新草稿':'已计入综合分'
+ return `<span><b>${submitted.length}</b> 位评委已提交</span>${who?`<span>我 · ${message}${!shared||changed?' <b>'+count+'</b> / '+n:''}</span>`:''}`
+}
+function teamPage(){
+ const state=teamTableState
+ if(state.reviewer!==who){
+  Object.assign(state,{reviewer:who,query:'',type:'',order:'avg'});state.expanded.clear()
+ }
+ const m=teamTableModel()
+ return `<div class="teamBoard">
+ <div class="teamIntro">
+  <div><h2>评分看板</h2><div id="teamTableSummary">${teamTableSummary(m)}</div></div>
+  <div class="teamActions">${teamSyncControls()}</div>
+ </div>
+ <div class="teamTableTools">
+  <div class="teamTableRule">综合分取已提交评委的平均分，同分并列。AI 初评仅供参考。</div>
+  <div class="teamTableFilters">
+   <label><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="teamTableSearch" type="search" value="${safe(state.query)}" placeholder="编号、作者或标题" aria-label="搜索评分看板"></label>
+   ${select('teamTableType','看板主题',[['','全部主题'],['故事','故事'],['穿搭','穿搭'],['来信','来信']],state.type)}
+   ${select('teamTableOrder','看板排序',[['avg','综合分优先'],...who?[['score','我的高分优先']]:[],['ai','AI 高分优先'],['spread','评委分差最大'],['code','按作品编号']],state.order)}
+  </div>
+ </div>
+ <div id="teamTableScroll" tabindex="0" role="region" aria-label="作品评分对照">${teamTableRows(m)}</div>
+ </div>`
+}
+function teamTableRows(m){
+ const {works,peers,shared}=m
+ const {query,type,order,expanded}=teamTableState
+ const key=normalized(query)
+ const rows=works.filter(({x})=>(!type||type===x.type)&&(!key||normalized([x.code,x.by,x.title].join(' ')).includes(key)))
+ if(order!=='code')rows.sort((a,b)=>(b[order]??-1)-(a[order]??-1)||a.x.code.localeCompare(b.x.code))
+ if(!rows.length)return '<div class="teamTableEmpty">没有找到匹配的作品。<button data-a="teamTableReset">清除筛选</button></div>'
+ const heading=(b,display)=>{
+  const label=b?.submission?.at?b.name+' · '+new Date(b.submission.at).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+' 提交':display
+  return `<th scope="col" title="${safe(label)}">${safe(display)}</th>`
+ }
+ const data=rows.map(w=>{
+  const {x,place,avg,draft,prior,local}=w,k=x.code,isOpen=expanded.has(k)
+  const localMark=w.score==null&&draft?local.s.filter(digit).length+'/4 项':num(w.score)
+  const changed=draft&&prior
+  const sub=changed?'已提交 '+num(points(prior)):draft?'草稿':''
+  const rank=place||'—'
+  const photo=x.photos.length?`<img src="${safe(x.photos[0])}" alt="" loading="lazy">`:alt(x)
+  return `<tr class="teamWorkRow" data-team-code="${k}">
+   <th scope="row" class="teamWork"><button data-a="rWork" data-k="${k}" aria-label="查看 ${k} ${safe(x.title)}">
+    <span class="teamRank${place<=3?' teamTop':''}">${rank}</span>${photo}
+    <span class="teamWorkName"><small>${k} · ${safe(x.by)}</small><b>${safe(x.title)}</b></span>
+   </button></th>
+   <td class="teamMean"><span>综合分</span><strong>${num(avg)}</strong>${w.spread!=null&&order==='spread'?'<small>分差 '+num(w.spread)+'</small>':''}</td>
+   ${who?`<td class="teamOwn"><span>我的评分</span><b>${safe(localMark)}</b>${sub?`<small>${changed?'草稿 · ':''}${sub}</small>`:''}</td>`:''}
+   <td class="teamRef"><span>AI 初评</span><b>${num(w.ai)}</b></td>
+   ${peers.map(b=>`<td class="teamPeer"><span>${safe(b.name)}</span><b>${num(points(b.rows[k]))}</b></td>`).join('')}
+   <td class="teamToggle"><button data-a="teamTableDetail" data-k="${k}" aria-controls="teamParts-${k}" aria-expanded="${isOpen}" aria-label="${k} 评分明细">分项 <svg aria-hidden="true" viewBox="0 0 16 16"><path d="m3 6 5 5 5-5" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></button></td>
+  </tr>
+  <tr class="teamPartsRow" id="teamParts-${k}" ${isOpen?'':'hidden'}><td colspan="${4+Number(!!who)+peers.length}">${isOpen?teamTableParts(w,m):''}</td></tr>`
+ }).join('')
+ return `<table class="teamMatrix" aria-label="评分看板 · ${rows.length} 件">
+  <thead><tr><th scope="col" class="teamWork">名次　　作品 <small aria-live="polite">${rows.length} / ${works.length}</small></th>
+  <th scope="col" class="teamMean">综合分</th>${who?heading(shared,'我的评分'):''}<th scope="col" class="teamRef">AI 初评</th>
+  ${peers.map(b=>heading(b,b.name)).join('')}<th scope="col">明细</th></tr></thead>
+  <tbody>${data}</tbody>
+ </table>`
+}
+function teamTableParts(w,m){
+ const {x,prior,local,draft,count,spread}=w,k=x.code
+ const line=(label,r,cls='')=>`<tr class="${cls}"><th scope="row">${safe(label)}</th>${aiLabels.map((_,i)=>'<td>'+num(r?.s?.[i])+'</td>').join('')}<td>${num(points(r))}</td></tr>`
+ const ai=aiMark(k)
+ return `<div class="teamBreakdown">
+  <div class="teamDetailCaption">${count?count+' 位评委已计分':'等待评委提交'}${spread!=null?'　·　最高与最低相差 '+num(spread)+' 分':''}</div>
+  <table aria-label="${k} 评分分项，每项满分 5 分"><thead><tr><th scope="col">每项 5 分</th>${dimensions.map((d,i)=>`<th scope="col">${aiLabels[i]} <small>${d[2]}%</small></th>`).join('')}<th scope="col">总分</th></tr></thead>
+  <tbody>${prior?line('我 · 已提交',prior,'teamOwn'):''}${draft?line('我 · 草稿',local,'teamDraft'):''}
+  ${m.peers.map(b=>line(b.name,b.rows[k])).join('')}${line('AI 初评',ai,'teamRef')}</tbody></table>
+  ${ai?.note?`<p><b>AI 评语</b>　${safe(ai.note)}</p>`:''}
+ </div>`
+}
+function teamTableUpdate(reset=false){
+ const panel=$('#teamTableScroll')
+ if(!panel||page!=='team')return
+ const m=teamTableModel(),top=panel.scrollTop,left=panel.scrollLeft
+ $('#teamTableSummary').innerHTML=teamTableSummary(m)
+ panel.innerHTML=teamTableRows(m)
+ panel.scrollTop=reset?0:top;panel.scrollLeft=reset?0:left
+}
+function teamInput(el){
+ const key={teamTableSearch:'query',teamTableType:'type',teamTableOrder:'order'}[el.id]
+ if(!key||page!=='team'||teamTableState[key]===el.value)return
+ teamTableState[key]=el.value;teamTableUpdate(true)
+}
+function teamAction(a,k,b){
+ if(page!=='team')return
+ if(a==='teamTableReset'){
+  teamTableState.type=teamTableState.query=''
+  $('#teamTableSearch').value=$('#teamTableType').value=''
+  teamTableUpdate(true);$('#teamTableSearch').focus()
+ }
+ if(a==='teamTableDetail'){
+  const row=$('#teamParts-'+k)
+  if(!row)return
+  const open=row.hidden
+  if(open){
+   const m=teamTableModel(),w=m.works.find(w=>w.x.code===k)
+   if(!w)return
+   row.firstElementChild.innerHTML=teamTableParts(w,m)
+   teamTableState.expanded.add(k)
+  }else teamTableState.expanded.delete(k)
+  row.hidden=!open;b.setAttribute('aria-expanded',String(open))
+  if(open){
+   const panel=$('#teamTableScroll')
+   panel.scrollLeft=0
+   if(row.getBoundingClientRect().bottom>panel.getBoundingClientRect().bottom){
+    b.closest('tr').scrollIntoView({block:'start',inline:'nearest'})
+   }
+  }
+ }
 }
 
  const validName=s=>typeof s==='string'&&s.trim().length>0&&s.length<=32&&!/[\u0000-\u001f]/.test(s)
@@ -1712,14 +2010,14 @@ async function finishAction(a,k){
    ok(new Set(s.former.map(v=>v[0])).size===s.former.length)
   }
   for(const b of s.ballots){ok(validName(b.name)&&objs(b.rows));for(const [k,v] of Object.entries(b.rows))ok(ks.has(k)&&Array.isArray(v.s)&&v.s.length===4&&v.s.every(n=>n===null||digit(n))&&typeof v.note==='string'&&v.note.length<=1500&&Number.isFinite(Date.parse(v.when)))}
-  for(const b of s.ballots)reconcileReceipt(b)
+  for(const b of s.ballots){if(b.writer!=null)ok(typeof b.writer==='string'&&/^[\w-]{43}$/.test(b.writer));reconcileReceipt(b)}
   for(const [g,v]of Object.entries(s.owners))ok(gs.has(g)&&['','yes','no'].includes(v))
   for(const [g,v]of Object.entries(s.aliases))ok(gs.has(g)&&typeof v==='string'&&v.trim()&&v.length<=100)
   for(const [k,v]of Object.entries(s.checks))ok(ks.has(k)&&typeof v==='boolean')
   const used=new Set(),names=new Set()
   for(const [k,z]of Object.entries(s.awards)){
    const x=rows.find(y=>y.code===k),p=prizes.find(a=>a[0]===z)
-   ok(x&&p&&s.ballots.some(b=>points(b.rows[k])!==null)&&(!x.flag||s.checks[k])&&s.owners[group(x)]===p[3]&&Object.values(s.awards).filter(v=>v===z).length<=p[2])
+   ok(x&&p&&(!x.flag||s.checks[k])&&s.owners[group(x)]===p[3]&&Object.values(s.awards).filter(v=>v===z).length<=p[2])
    const nm=(s.aliases[group(x)]||x.by).toLowerCase();ok(!used.has(group(x))&&!names.has(nm));used.add(group(x));names.add(nm)
   }
   return s
@@ -1735,7 +2033,7 @@ async function finishAction(a,k){
  }
  function progress(b){
    const vals=Object.values(b?.rows||{}),n=vals.filter(v=>points(v)!=null).length,d=vals.length-n
-   return n+' 件已评'+(receipt(b)?' · 已提交':'')+(d?' · '+d+' 件未完':'')
+   return n+' 件已评'+(teamSent(b)?' · 已提交':receipt(b)?' · 仅本机':'')+(d?' · '+d+' 件未完':'')
  }
  function partial(k){const v=vote(k);return !v?'—':points(v)??(v.s.filter(digit).length+'/4')}
  function remember(name,keep=true){
@@ -1759,7 +2057,7 @@ async function finishAction(a,k){
    const active=state.ballots.filter(b=>Object.keys(b.rows).length)
    return active.length===1?active[0].name:''
  }
- const statusText=()=>fault?'未保存 · 请备份':pending?'保存中…':'本机已保存'
+ const statusText=()=>fault?'未保存 · 请备份':pending?'保存中…':teamSent()&&!teamOffline?'团队已收录':'本机已保存'
  const updateStatus=()=>{if($('#status'))$('#status').textContent=statusText()}
  const conflict=()=>{throw Error('conflict')}
  function mergedChanges(base,next,remote){
@@ -1784,6 +2082,7 @@ async function finishAction(a,k){
    let b=doc.ballots.find(b=>b.name===edited.name)
    if(!b&&last)conflict()
    if(!b){doc.ballots.push(structuredClone(edited));continue}
+   if(edited.writer&&edited.writer!==last?.writer)b.writer=combine(last?.writer,edited.writer,b.writer)
    const before=last?.rows||{}
    for(const k of new Set([...Object.keys(before),...Object.keys(edited.rows)])){
     const a=before[k],v=edited.rows[k],c=b.rows[k]
@@ -1815,6 +2114,7 @@ async function finishAction(a,k){
     return
    }
    refreshFinish()
+   if(page==='team'){teamPaint(true);return}
    if(page==='work'){
     const active=ui.activeElement
     const affected=!exact(old.ballots.map(b=>b.rows[code]),state.ballots.map(b=>b.rows[code]))||['awards','owners','checks','aliases'].some(k=>!exact(old[k],state[k]))
@@ -2210,6 +2510,181 @@ async function finishAction(a,k){
 #desk .submissionText .zhBlock{scroll-margin-top:12px}
 #desk .submissionText details[open] summary{overflow-wrap:anywhere}
 @media(max-width:720px){#desk .submissionText .translated{font-size:16px;line-height:1.8}}
+
+/* Score comparison, scoped to the review dialog. */
+#desk .teamBoard{
+ --team-gutter:clamp(16px,2.4vw,36px);
+ flex:1;min-height:0;display:flex;flex-direction:column;
+ padding:clamp(14px,2.8vh,32px) var(--team-gutter) 18px;
+ background:var(--ivory);color:var(--ink);
+}
+#desk .teamIntro,#desk .teamActions,#desk .teamTableTools,#desk .teamTableFilters,#desk #teamTableSummary{
+ display:flex;align-items:center;flex-wrap:wrap;gap:9px;
+}
+#desk .teamIntro,#desk .teamTableTools{justify-content:space-between}
+#desk .teamIntro h2{color:var(--green);font-size:clamp(23px,2vw,29px)}
+#desk .teamActions{justify-content:flex-end}
+#desk #teamTableSummary{font-size:13px;gap:3px 12px;margin-top:5px;color:var(--dim)}
+#desk #teamTableSummary span+span{border-left:1px solid #d5dbd5;padding-left:12px}
+#desk #teamTableSummary b{color:var(--green);font-size:15px}
+#desk .teamTableTools{margin:14px 0 12px}
+#desk .teamTableRule{color:var(--dim);font-size:13px}
+#desk .teamTableFilters{gap:7px}
+#desk .teamTableFilters label{position:relative;width:clamp(170px,18vw,320px);display:block}
+#desk .teamTableFilters svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--dim);pointer-events:none}
+#desk #teamTableSearch{padding-left:33px}
+#desk .teamTableFilters select{width:auto}
+#desk #teamTableScroll{
+ flex:1;min-height:0;overflow:auto;position:relative;isolation:isolate;
+ background:white;border:1px solid var(--line);border-radius:16px;
+ container-type:inline-size;overscroll-behavior:contain;
+}
+#desk .teamMatrix,#desk .teamBreakdown table{width:100%;border-spacing:0;border-collapse:separate;text-align:center}
+#desk .teamMatrix>thead th{
+ position:sticky;top:0;z-index:2;padding:12px 9px;
+ background:#f1f3ef;color:var(--dim);border-bottom:1px solid var(--line);
+ font-weight:600;font-size:13px;line-height:1.35;
+}
+#desk .teamMatrix>thead th:not(.teamWork,:last-child){min-width:96px}
+#desk .teamMatrix>thead .teamWork{z-index:3;padding-left:21px;text-align:left}
+#desk .teamMatrix>thead .teamWork small{margin-left:6px}
+#desk .teamMatrix .teamWork{
+ --col:clamp(290px,32vw,472px);
+ position:sticky;left:0;z-index:1;min-width:var(--col);width:var(--col);max-width:var(--col);
+}
+#desk .teamMatrix .teamMean{color:var(--green)}
+#desk .teamMatrix .teamRef{color:#65507e}
+#desk .teamMatrix .teamOwn{color:var(--green)}
+#desk .teamWorkRow{scroll-margin-top:55px}
+#desk .teamWorkRow>th,#desk .teamWorkRow>td{padding:8px 7px;border-bottom:1px solid #eeede8;background:#fff}
+#desk .teamWorkRow>.teamWork{padding:4px 9px}
+#desk .teamWorkRow>td>span{display:none}
+#desk .teamWorkRow>td>b{font-size:16px;font-weight:550}
+#desk .teamWorkRow>td>small{display:block;font-size:11px;margin-top:1px}
+#desk .teamWorkRow>.teamOwn small,#desk .teamDraft{color:#905324}
+#desk .teamWorkRow>.teamMean{background:#f3f8f5}
+#desk .teamMean strong{font-size:21px;line-height:1.15;font-weight:700;letter-spacing:-.035em}
+#desk .teamWork button{
+ display:flex;align-items:center;gap:11px;text-align:left;width:100%;background:transparent;
+ border:0;padding:8px;font-weight:500;
+}
+#desk .teamWork img,#desk .teamWork .letter{
+ width:46px;height:50px;flex:none;object-fit:cover;border-radius:9px;background:var(--ivory)
+}
+#desk .teamWork .letter{background:#fbf0ec}
+#desk .teamRank{
+ width:31px;height:28px;display:grid;place-items:center;flex:none;
+ font-size:14px;color:var(--dim);font-weight:630;
+}
+#desk .teamRank.teamTop{background:#f9efda;color:#795323;border-radius:8px}
+#desk .teamWorkName{display:grid;gap:3px;flex:1}
+#desk .teamWorkName small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#desk .teamWorkName b{font-size:15px;font-weight:600}
+#desk .teamWorkRow>.teamToggle,#desk .teamMatrix>thead th:last-child{position:sticky;right:0}
+#desk .teamWorkRow>.teamToggle{z-index:1}
+#desk .teamToggle button{white-space:nowrap;color:var(--green);border:0;background:transparent;padding-inline:10px}
+#desk .teamToggle svg{width:13px;height:13px}
+#desk .teamToggle button[aria-expanded=true]{background:var(--soft)}
+#desk .teamToggle button[aria-expanded=true] svg{transform:rotate(180deg)}
+#desk .teamPartsRow>td{padding:0;text-align:left;background:#f4f7f4;border-bottom:1px solid #dce5de}
+#desk .teamBreakdown{
+ position:sticky;left:0;width:min(100%,100cqi);padding:16px 22px 21px;
+}
+#desk .teamBreakdown>*{max-width:860px}
+#desk .teamDetailCaption{font-size:13px;color:var(--green);font-weight:620;margin-bottom:9px}
+#desk .teamBreakdown table{table-layout:fixed;font-size:13px}
+#desk .teamBreakdown :is(th,td){padding:6px 3px}
+#desk .teamBreakdown th{font-weight:550}
+#desk .teamBreakdown th:first-child{width:26%;text-align:left}
+#desk .teamBreakdown thead th{color:var(--dim);font-size:12px}
+#desk .teamBreakdown tbody :is(td,th){border-top:1px solid #dce5de}
+#desk .teamBreakdown td:last-child{font-weight:680}
+#desk .teamBreakdown p{margin:10px 0 0;font-size:13px}
+#desk .teamBreakdown p b{color:#65507e}
+#desk .teamTableEmpty{padding:40px 16px;text-align:center;color:var(--dim)}
+#desk .teamTableEmpty button{margin-left:6px}
+@media(hover:hover){
+ #desk .teamWorkRow:hover>td,#desk .teamWorkRow:hover>th{background:#f6faf7}
+ #desk .teamWorkRow:hover>.teamMean{background:#e7f1eb}
+}
+@media(max-width:960px){
+ #desk .teamBoard{padding:16px 14px 15px}
+ #desk .teamTableTools{margin:10px 0}
+ #desk .teamMatrix .teamWork{--col:271px}
+ #desk .teamMatrix>thead th:not(.teamWork,:last-child){min-width:83px}
+ #desk .teamWorkName b{font-size:14px}
+}
+@media(max-width:720px),(max-height:615px){
+ #desk .teamBoard{display:block;overflow:auto;padding:16px 13px calc(36px + env(safe-area-inset-bottom))}
+ #desk .teamActions{justify-content:flex-start}
+ #desk .teamTableRule{font-size:12px}
+ #desk .teamTableFilters{flex:1 1 380px}
+ #desk .teamTableFilters label{flex:1 1 130px}
+ #desk .teamTableFilters select{font-size:12px;padding-inline:6px}
+ #desk #teamTableScroll{overflow:visible;border:0;background:transparent}
+ #desk .teamMatrix>thead th{position:static}
+}
+@media(min-width:721px) and (max-height:615px){
+ #desk #teamTableScroll{overflow:auto;background:white;border:1px solid var(--line)}
+}
+@media(max-width:720px){
+ #desk .teamIntro{align-items:flex-start}
+ #desk .teamIntro h2{font-size:22px}
+ #desk #teamTableSummary{font-size:12px}
+ #desk .teamTableTools{gap:10px;margin:10px 0 14px}
+ #desk .teamMatrix,#desk .teamMatrix>tbody,#desk .teamWorkRow>.teamWork,#desk .teamPartsRow,#desk .teamPartsRow>td{display:block}
+ #desk .teamMatrix>thead{display:none}
+ #desk .teamWorkRow{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  align-items:stretch;gap:6px;position:relative;
+  background:white;border-radius:15px;border:1px solid var(--line);
+  padding:10px 11px 12px;margin-top:10px;scroll-margin-top:10px;
+ }
+ #desk .teamWorkRow>.teamWork{width:100%;max-width:none;min-width:0;grid-column:1/-1;position:static;padding:0 62px 5px 0}
+ #desk .teamWorkRow>.teamWork button{padding:0;gap:7px}
+ #desk .teamWorkRow>.teamWork img,#desk .teamWorkRow>.teamWork .letter{width:37px;height:43px;font-size:12px}
+ #desk .teamRank{width:24px;height:25px;font-size:12px}
+ #desk .teamWorkName{gap:1px}
+ #desk .teamWorkName small{font-size:11px}
+ #desk .teamWorkRow>th,#desk .teamWorkRow>td{border:0}
+ #desk .teamWorkRow>td:not(.teamToggle){padding:7px 4px;border-radius:10px;background:#f7f7f5;display:flex;flex-direction:column;align-items:center;gap:2px}
+ #desk .teamWorkRow>td.teamMean{background:var(--soft)}
+ #desk .teamWorkRow>td.teamRef{background:#f5f2f9}
+ #desk .teamWorkRow td>span{display:block;color:inherit;font-size:11px;line-height:1.4;align-self:stretch}
+ #desk .teamWorkRow>td>b,#desk .teamMean strong{font-size:18px;line-height:1.25;margin-top:auto}
+ #desk .teamWorkRow>td>small{font-size:10px}
+ #desk .teamWorkRow>.teamToggle{position:absolute;top:12px;right:7px;padding:0}
+ #desk .teamToggle button{padding:5px 7px;font-size:12px}
+ #desk .teamPartsRow>td{border-radius:0 0 15px 15px;overflow:hidden}
+ #desk .teamBreakdown{position:static;padding:13px 10px}
+ #desk .teamBreakdown :is(th,td){font-size:12px;padding:6px 1px}
+ #desk .teamBreakdown thead th,#desk .teamBreakdown p,#desk .teamDetailCaption{font-size:12px}
+ #desk .teamBreakdown thead th small{display:block;font-size:10px}
+ #desk .teamTableEmpty{padding-inline:6px}
+}
+@media(max-width:376px){
+ #desk .teamTableFilters{display:grid;grid-template-columns:1fr 1.25fr;width:100%}
+ #desk .teamTableFilters label{width:100%;grid-column:1/-1}
+ #desk .teamTableFilters select{width:100%}
+ #desk .teamBoard{padding-inline:9px}
+ #desk .teamWorkRow{padding-inline:8px;gap:5px}
+}
+
+#desk .teamStamp{align-self:center;font-size:13px;color:var(--dim);white-space:normal}
+#desk .teamStamp[data-warn]{color:var(--wine)}
+#desk .teamMini{width:100%;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:3px 8px;font-size:14px;margin:14px 0 4px;color:var(--green);border-color:#d6e8de;background:#f3f8f5}
+#desk .teamMini span+span{font-weight:500;font-variant-numeric:tabular-nums;font-size:13px}
+#desk #teamAtWork{min-height:51px}
+#desk nav [data-a=team]:not([aria-pressed=true]){color:var(--green);background:var(--soft)}
+#desk .teamActions button{font-size:14px;white-space:nowrap}
+#desk .teamActions small{padding-right:3px}
+@media(max-width:600px){
+#desk nav #meter{font-size:11px}#desk .teamActions small{font-size:12px}
+#desk .teamActions button{padding:6px 8px;font-size:12px}
+#desk .teamActions{gap:5px}
+#desk #submitReview{white-space:nowrap}
+}
+@media(max-width:380px){#desk nav #meter{display:none}#desk .teamActions small{width:100%}}
 .winterMovie{display:block;width:100%;min-width:0;flex-basis:100%;margin:12px 0}
 .winterMovie .movieBar{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;margin:6px 0}
 .winterMovie .movieState{color:#576e66;font-size:12px;font-variant-numeric:tabular-nums}
@@ -2244,6 +2719,7 @@ async function finishAction(a,k){
   ui.addEventListener('submit',ev=>{ev.preventDefault();if(page==='gate')unlock($('#inv').value);else login()})
   ui.addEventListener('change',async ev=>{
    const el=ev.target,v=el.value
+   if(el.id==='teamTableType'||el.id==='teamTableOrder')teamInput(el)
    if(el.id==='restore')await restore(el)
    if(el.id==='invite'&&el.files[0]){
     try{const f=el.files[0];if(f.size>5000)throw Error();const a=JSON.parse(await f.text());if(a.format!=='holiday-invitation-v1'||typeof a.code!=='string')throw Error();await unlock(a.code)}
@@ -2257,7 +2733,7 @@ async function finishAction(a,k){
    if(el.id==='aiType'){aiType=v;$('#aiList').innerHTML=aiRows()}
    if(el.id==='rankView'){view=v;render()}
   })
-  ui.addEventListener('input',ev=>{const el=ev.target;if(el.id==='findAI'){aiQuery=el.value;$('#aiList').innerHTML=aiRows()}if(el.id==='findWork'){term=el.value;applyFilters()}if(el.id==='note'){edit().note=el.value;persist()}})
+  ui.addEventListener('input',ev=>{const el=ev.target;if(el.id==='teamTableSearch')teamInput(el);if(el.id==='findAI'){aiQuery=el.value;$('#aiList').innerHTML=aiRows()}if(el.id==='findWork'){term=el.value;applyFilters()}if(el.id==='note'){edit().note=el.value;persist()}})
  }
  async function open(which='login',id=''){
   mount();target=which==='help'?'login':which
@@ -2268,7 +2744,7 @@ async function finishAction(a,k){
   await init()
   if(!id){filter=term=theme='';code=who?firstUnfinished(mine()):''}
   if(who)explicit=''
-  page=target==='ai'?'ai':who?(target==='login'?'work':target):'login';render()
+  page=target==='team'?'team':target==='ai'?'ai':who?(target==='login'?'work':target):'login';render()
  }
  function gate(){
   const locked=page==='gate',check=reviewRemember?'':'<label class="check"><input type="checkbox" id="stay">在我的设备上记住图册权限</label>'
@@ -2282,8 +2758,8 @@ async function finishAction(a,k){
   `<label for="reviewer">评委 ID</label><input id="reviewer" maxlength="32" required placeholder="输入名字或代号" autocapitalize="off">
   <label class="check"><input type="checkbox" id="rememberMe" checked>在此浏览器记住我并继续上次评分</label>
   ${check}<button type="submit" class="primary">进入评选</button>
-  ${reviewData?.critic?'<button type="button" class="aiPeek" data-a="ai">只看 AI 初评与奖项建议 →</button>':''}<div class="recent">${state.ballots.map((b,i)=>`<button type="button" data-a="recent" data-k="${i}"><b>${safe(b.name)}</b><small>${progress(b)}</small></button>`).join('')}</div>
-  <p class="fine">ID 用来区分评分。进度保存在此浏览器，换设备请先备份。</p>`}
+  ${reviewData?.critic?'<button type="button" class="aiPeek" data-a="ai">只看 AI 初评与奖项建议 →</button>':''}<button type="button" data-a="team">查看评分看板</button><div class="recent">${state.ballots.map((b,i)=>`<button type="button" data-a="recent" data-k="${i}"><b>${safe(b.name)}</b><small>${progress(b)}</small></button>`).join('')}</div>
+  <p class="fine">草稿保存在此浏览器。提交后，团队可见评委 ID 和各项分数。</p>`}
   <div role="alert" id="error">${safe(blocked)}</div></form></div>`
  }
  async function unlock(value){
@@ -2307,6 +2783,8 @@ async function finishAction(a,k){
    if(fault||pending||!who||id===who)return
    const draft=structuredClone(state),main=draft.ballots.find(x=>x.name===who),extra=draft.ballots.find(x=>x.name===id)
    if(!extra||!main)return
+   if(extra.writer&&normalized(teamCanonical(extra.name))!==normalized(teamCanonical(main.name)))return say('此 ID 已用于团队提交，请保留以便后续改分。')
+   if(extra.writer&&!main.writer)main.writer=extra.writer
    try{
     const unify=(a,b,empty)=>{if(a===empty)return b;if(b===empty||a===b)return a;conflict()}
     for(const [k,v] of Object.entries(extra.rows)){
@@ -2355,9 +2833,9 @@ async function finishAction(a,k){
 
  function toolbar(){
   return `<header><button data-a="exit">← 看板</button><b>圣诞评选</b><div class="spacer"></div><span id="status">${statusText()}</span><button data-a="switch" title="切换评委">${safe(who)} ⇄</button><button data-a="tools">备份</button><button id="submitReview" data-a="submitReview" class="primary" aria-haspopup="dialog">${finishLabel()}</button></header>
-  <nav>${[['work','逐件评分'],['rank','综合排名'],['awards','拟奖名单'],['ai','AI 初评']].map(([k,n])=>`<button data-a="${k}" aria-pressed="${page===k||page==='preview'&&k==='awards'}">${n}</button>`).join('')}<div class="spacer"></div><span id="meter" aria-live="polite">${done()} / ${workCodes.length}</span></nav>
+  <nav>${[['work','逐件评分'],['team','评分看板'],['awards','拟奖名单'],['ai','AI 初评']].map(([k,n])=>`<button data-a="${k}" aria-pressed="${page===k||page==='preview'&&k==='awards'}">${n}</button>`).join('')}<div class="spacer"></div><span id="meter" aria-live="polite">${done()} / ${workCodes.length}</span></nav>
   <div id="saveAlert" role="alert" ${fault?'':'hidden'}>${safe(blocked)}</div>
-  <div id="tools" hidden><button data-a="backup">下载加密备份</button><button data-a="import">合并评分</button><button data-a="resume">恢复全部进度</button><button data-a="csv">导出评分 CSV</button><small>同一浏览器自动保存。换设备请先下载加密备份，再合并评分。</small>${anotherID()}</div>`
+  <div id="tools" hidden><button data-a="backup">下载加密备份</button><button data-a="import">合并评分</button><button data-a="resume">恢复全部进度</button><button data-a="csv">导出评分 CSV</button><small>草稿和备注仅存本机。换设备改分请先下载个人评分文件。</small>${anotherID()}</div>`
  }
  const cur=()=>catalog().find(z=>z.code===code)
  const subset=()=>catalog().filter(x=>(!theme||theme===x.type)&&(!filter||(filter==='todo'?total(x.code)==null:filter==='done'?total(x.code)!=null:filter==='flag'?!approved(x):filter==='video'?x.clip:filter==='outside'?!!x.outsideClip:x.photos.length>0))&&[x.title,x.code,x.by,x.src,x.desc].join(' ').toLowerCase().includes(term.trim().toLowerCase()))
@@ -2403,7 +2881,7 @@ async function finishAction(a,k){
   <textarea id="note" rows="2" maxlength="1500" placeholder="内部备注（选填）" aria-label="评分备注">${safe(vote(code)?.note||'')}</textarea>
   ${x.flag?`<p>${safe(x.flag)}</p><label class="flag"><input id="checked" type="checkbox" ${approved(x)?'checked':''}>已核对，符合参评条件</label>`:''}
   <div class="step"><button data-a="prev">上一件</button><button class="primary" data-a="next">下一件 →</button></div>
-  ${aiCompare(x)}<details class="nomination"><summary>分奖核对与署名</summary>${nomination(x)}</details>`
+  <div id="teamAtWork">${teamAtWork()}</div>${aiCompare(x)}<details class="nomination"><summary>分奖核对与署名</summary>${nomination(x)}</details>`
  }
 
 
@@ -2495,8 +2973,8 @@ function ranking(){
  gs.add(group(x));return true})
  if(view==='mine')data.sort((a,b)=>total(b.code)-total(a.code))
  const value=x=>view==='mine'?total(x.code):x.avg
- return `<div class="summary"><h2>综合排名</h2><p>统计本机已填写或合并的人工评分。AI 作为独立参考。</p><p>本机已提交 ${state.ballots.filter(b=>receipt(b)).length} 份评分。已有 ${list.length} 件完成评分，覆盖 ${new Set(list.map(group)).size} 个署名组。仅计完整打分，按评委均分排名，同分并列。</p>
- <div class="rankbar"><button data-a="ai">查看 AI 初评</button>${select('rankView','排名范围',[['all','全部已评'],['best','每组最高分 · 已过核'],['mine','我的评分'],['flag','仍待核对'],['yes','已持有 · 每组最高'],['no','未持有 · 每组最高']],view)}<button data-a="csv">导出评分 CSV</button><button data-a="import">合并评分</button></div>
+ return `<div class="summary"><h2>综合排名</h2><p>${teamOffline?'汇总本机已提交的评分。':'按团队已提交的人工评分排名。'}AI 单列参考。</p><p>${teamBallots().length} 位评委已提交。已有 ${list.length} 件完成评分，覆盖 ${new Set(list.map(group)).size} 个署名组。仅计完整打分，按评委均分排名，同分并列。</p>
+ <div class="rankbar"><button data-a="team">评分看板</button><button data-a="ai">查看 AI 初评</button>${select('rankView','排名范围',[['all','全部已评'],['best','每组最高分 · 已过核'],['flag','仍待核对'],['yes','已持有 · 每组最高'],['no','未持有 · 每组最高']],view)}<button data-a="csv">导出评分 CSV</button><button data-a="import">合并评分</button></div>
  ${!data.length?'<div class="empty">这里还没有完成的评分。<button data-a="work">去评分 →</button></div>':data.map((x,i)=>`<article class="ranking"><button data-a="rWork" data-k="${x.code}"><strong>${data.findIndex(z=>value(z)===value(x))+1}</strong>${alt(x)}<span><small>${x.code} · ${safe(x.by)}　${!approved(x)?'待核对':safe(prizes.find(z=>z[0]===state.awards[x.code])?.[1]||'')}</small><b>${e(x.title)}</b></span><span class="avg">${num(value(x))}<small>${ballots(x.code).length} 人评</small></span></button>
  <details><summary>分项与拟奖</summary><small>主题 / 共鸣 / 细节 / 创意</small>${ballots(x.code).map(b=>`<div class="judgeLine"><b>${safe(b.name)} · ${points(b.rows[x.code])} 分${receipt(b)?' · 已提交':''}</b>　${b.rows[x.code].s.join(' / ')}　${e(b.rows[x.code].note)}</div>`).join('')}
  ${aiCompare(x)}<button data-a="decide" data-k="${x.code}">核对身份与拟奖</button> ${srcLink(x)}</details></article>`).join('')}</div>`
@@ -2520,10 +2998,11 @@ function announcement(){
 function render(){
  const entry=page==='gate'||page==='login'
  box.classList.toggle('narrow',entry)
- $('#screen').innerHTML=entry?gate():page==='ai'?(who?toolbar():aiNav())+aiPage():toolbar()+(page==='work'?`<main><aside>${options()}<div id="lineup">${lineup()}</div></aside><section id="preview">${article()}</section><section id="scores">${panel()}</section></main>`:page==='rank'?ranking():page==='preview'?announcement():shortList())
+ $('#screen').innerHTML=entry?gate():page==='team'?(who?toolbar():aiNav())+teamPage():page==='ai'?(who?toolbar():aiNav())+aiPage():toolbar()+(page==='work'?`<main><aside>${options()}<div id="lineup">${lineup()}</div></aside><section id="preview">${article()}</section><section id="scores">${panel()}</section></main>`:page==='rank'?ranking():page==='preview'?announcement():shortList())
  if(page==='work')track()
  refreshFinish()
  box.scrollTop=0
+ teamHooks()
 }
 function edit(){
  let v=mine().rows[code]??={s:[null,null,null,null],note:'',when:stamp()}
@@ -2553,19 +3032,21 @@ function openDecide(){
 function award(kind){
  const x=cur(),a=awards().find(i=>i.kind===kind)
  if(!a||x==null||a.owner!==state.owners[group(x)])return
- if(average(code)==null)return say('请先完成这件作品的评分。')
+ if(average(code)==null)return say('还没有已提交的团队评分。')
  if(!approved(x))return say('请先核对这一件的参评条件。')
+ if(!state.ballots.some(b=>points(b.rows[code])!==null)&&!teamPeer(who))return say('请先完成个人评分。')
  if(a.items.length>=a.max)return say('该奖项名额已满。')
  if(catalog().some(z=>state.awards[z.code]&&(z.group===x.group||titleName(x).toLowerCase()===titleName(z).toLowerCase())))return say('该作者已在拟奖名单中。')
  state.awards[code]=kind;persist();openDecide();say('已加入拟奖名单，尚未公布。')
 }
 function csv(awardOnly){
  const tasks=awardOnly?awards().flatMap(a=>a.items):catalog()
+ if(!awardOnly&&!teamBallots().length)return say('还没有提交到看板的评分。')
  if(!tasks.length)return say('还没有拟奖记录。')
- const a=awardOnly?[['拟奖项目（未公布）','作品编号','公开署名','平台','原帖','综合分']]:[['编号','主题','作者','标题','原帖','参评核对','转载','评委 ID','主题 /5','共鸣 /5','细节 /5','创意 /5','个人分 /100','综合分 /100','备注','拟奖项目']]
+ const a=awardOnly?[['拟奖项目（未公布）','作品编号','公开署名','平台','原帖','综合分']]:[['编号','主题','作者','标题','原帖','参评核对','转载','评委 ID','主题 /5','共鸣 /5','细节 /5','创意 /5','个人分 /100','综合分 /100','AI 初评 /100','拟奖项目']]
  for(const x of tasks){const k=x.code,p=prizes.find(z=>z[0]===state.awards[k])?.[1]||''
  if(awardOnly)a.push([p,k,titleName(x),x.src,x.links[0][1],num(average(k))])
- else for(const b of state.ballots){const v=b.rows[k];a.push([k,x.type,x.by,x.title,x.links[0][1],approved(x)?'':'待核对',x.perm?.scope||'待核对',b.name,...(v?.s||['','','','']),num(points(v)),num(average(k)),v?.note,p])}}
+ else for(const b of teamBallots()){const v=b.rows[k];a.push([k,x.type,x.by,x.title,x.links[0][1],approved(x)?'':'待核对',x.perm?.scope||'待核对',b.name,...(v?.s||['','','','']),num(points(v)),num(average(k)),num(gradeAI(k)),p])}}
  const val=x=>'"'+(/^\s*[=+@-]/.test(x)?"'":'')+String(x??'').replaceAll('"','""')+'"'
  blobSave(awardOnly?'圣诞拟奖-待确认.csv':'圣诞评分-仅内审.csv','\ufeff'+a.map(r=>r.map(val).join(',')).join('\r\n'),'text/csv;charset=utf-8')
 }
@@ -2584,6 +3065,7 @@ async function restore(el){
  for(const [k,v]of Object.entries(b.rows)){
  if(!old.rows[k]||Date.parse(v.when)>Date.parse(old.rows[k].when))old.rows[k]=v
  }
+ if(b.writer&&!old.writer)old.writer=b.writer
  if(receipt(b)&&b.submission.marks===markSet(old)&&(!receipt(old)||Date.parse(old.submission.at)<Date.parse(b.submission.at)))old.submission=b.submission
  }
  if(!confirm('合并 '+a.ballots.length+' 个评委 ID 的评分？同 ID 同作品保留较新的记录，拟奖名单不变。'))return
@@ -2596,6 +3078,11 @@ async function act(a,k,b){
  if(a==='submitReview'||b.closest('#finishSheet')||(a==='next'&&b.dataset.finish==='yes'))return finishAction(a==='next'?'submitReview':a,k)
  if(finalizing)return
  if(a==='exit'){box.close();return}
+ if(a==='team'){if(page==='ai')rememberAI();page='team';render();teamFetch(true);return}
+ if(a==='teamRefresh'){await teamFetch(true);return}
+ if(a==='teamInvite'){await teamCopy();return}
+ if(a.startsWith('teamTable'))return teamAction(a,k,b)
+ if(a==='rWork'&&!who){explicit=code=k;target='login';page='login';render();return}
  if(fault&&['clear','score','award','unaward','recent','import','resume','joinID'].includes(a))return say(blocked)
  if(a==='recent'){$('#reviewer').value=state.ballots[+k].name;await login();return}
  if(a==='invite'){$('#invite').click();return}
@@ -2628,7 +3115,7 @@ async function act(a,k,b){
  if(vote(code)?.s[i]===n)return
  edit().s[i]=n;reconcileReceipt(mine());persist();refreshFinish()
  b.closest('fieldset')?.classList.remove('needsMark')
- if(wasSubmitted)say('评分已修改，请重新提交。')
+ if(wasSubmitted)say('评分已修改，重新提交后才会更新团队分数。')
  else if(!wasComplete&&done()===workCodes.length)say('全部评完啦！点击「提交评分」做最后检查。')
  for(const btn of b.parentElement.children)btn.setAttribute('aria-pressed',btn===b)
  $('#total').textContent=num(total(code));$('#meter').textContent=done()+' / 62'
