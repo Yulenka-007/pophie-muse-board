@@ -1563,6 +1563,140 @@ const winterDesk=(()=>{
  const sorted=()=>catalog().map(x=>({...x,avg:average(x.code)})).filter(x=>x.avg!=null).sort((a,b)=>b.avg-a.avg||a.code.localeCompare(b.code))
  const awards=()=>prizes.map(([kind,label,max,owner])=>({kind,label,max,owner,items:sorted().filter(x=>state.awards[x.code]===kind)}))
  const done=()=>Object.values(mine()?.rows||{}).filter(x=>points(x)!=null).length,stamp=()=>new Date().toISOString(),titleName=x=>state.aliases[group(x)]||x.by
+// A receipt belongs to one reviewer and one exact set of marks, regardless of the view filters.
+const workCodes=fullSet.map(r=>r[6]).sort()
+const missingFor=(b,k)=>dimensions.flatMap(([title],i)=>digit(b?.rows[k]?.s[i])?[]:[title])
+function markSet(b){
+ if(!b||!workCodes.length||workCodes.some(k=>points(b.rows[k])==null))return ''
+ return workCodes.map(k=>k+':'+b.rows[k].s.join('')).join('|')
+}
+function receipt(b){
+ const r=b?.submission
+ return r&&typeof r.at==='string'&&Number.isFinite(Date.parse(r.at))&&r.marks&&r.marks===markSet(b)?r:null
+}
+function reconcileReceipt(b){
+ if(b.submission!==undefined&&!receipt(b))delete b.submission
+}
+function finishLabel(){
+ return receipt(mine())?'已提交':'提交评分'
+}
+function refreshFinish(){
+ const send=$('#submitReview')
+ if(!send)return
+ const current=receipt(mine()),complete=done()===workCodes.length
+ send.textContent=finishLabel()
+ send.dataset.phase=current?'sent':complete?'ready':'check'
+ send.title=current?'查看提交记录':'检查全部作品并提交评分'
+ const next=$('.step [data-a="next"]')
+ if(next){
+   const last=(!theme&&!term&&!filter&&code===workCodes.at(-1))||(filter==='todo'&&complete)
+   next.textContent=last?(current?'查看提交记录':complete?'提交评分':'检查漏评'):'下一件 →'
+   next.dataset.finish=last?'yes':'no'
+ }
+}
+let finalizing=false,checkedMarks='',checkedName=''
+function showFinish(content,kind){
+ const sheet=$('#finishSheet')
+ if(!box.open)return
+ sheet.innerHTML='<div data-finish="'+kind+'">'+content+'</div>'
+ if(!sheet.open){$('#toast').hidden=true;sheet.showModal()}
+ sheet.scrollTop=0
+ $('#finishTitle')?.focus({preventScroll:true})
+}
+const closeFinish='<button data-a="closeReview" class="x" aria-label="关闭">×</button>'
+const finishHeading=title=>'<h2 id="finishTitle" tabindex="-1">'+title+'</h2>'
+function finishIssue(text){
+ showFinish(closeFinish+finishHeading('暂未提交')+'<p role="alert">'+safe(text)+'</p><div class="finishActions"><button data-a="closeReview" class="primary">返回评分</button></div>','issue')
+}
+function checkReview(){
+ const b=mine()
+ if(!b||fault)return finishIssue(blocked||'请先选择评委。')
+ const works=catalog(),gaps=works.map(x=>({...x,gaps:missingFor(b,x.code)})).filter(x=>x.gaps.length)
+ const n=works.length,missing=gaps.reduce((s,x)=>s+x.gaps.length,0)
+ checkedMarks='';checkedName=''
+ if(receipt(b))return showReceipt(false)
+ if(gaps.length){
+   showFinish(closeFinish+'<div class="finishOverline">评分检查　·　'+safe(who)+'</div>'+finishHeading('还有 '+gaps.length+' 件没评完')+
+   '<p>已评完 '+(n-gaps.length)+' / '+n+' 件，剩余 '+missing+' 个评分项。</p>'+
+   '<div class="gapList" aria-label="待补评分">'+gaps.map(x=>'<button data-a="goGap" data-k="'+x.code+'"><b>'+x.code+'</b><span><strong>'+safe(x.title)+'</strong><small>'+(x.gaps.length===dimensions.length?'尚未评分':'还差'+x.gaps.join('、'))+'</small></span><span aria-hidden="true">→</span></button>').join('')+'</div>'+
+   '<div class="finishActions"><button data-a="closeReview">返回</button><button data-a="startGaps" data-k="'+gaps[0].code+'" class="primary">从 '+gaps[0].code+' 开始补评 →</button></div>','gaps')
+   return
+ }
+ checkedMarks=markSet(b);checkedName=who
+ const counts=['故事','穿搭','来信'].map(t=>'<div><b>'+works.filter(x=>x.type===t).length+'</b>'+t+'</div>').join('')
+ showFinish(closeFinish+'<div class="finishOverline">评分检查　·　'+safe(who)+'</div>'+finishHeading(n+' 件全部评完了')+
+ '<p>已核对 '+n*dimensions.length+' 个评分项，没有遗漏。</p><div class="finishCounts">'+counts+'</div>'+
+ '<p class="fine">提交记录会加密保存在此浏览器。改分后可重新提交，不会自动公布获奖名单。</p>'+
+ '<div class="finishActions"><button data-a="closeReview">再看一下</button><button data-a="confirmReview" class="primary">确认提交</button></div>','ready')
+}
+function showReceipt(animate){
+ const r=receipt(mine())
+ if(!r)return checkReview()
+ const date=new Date(r.at).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})
+ const ribbons=animate?Array.from({length:22},(_,i)=>{
+  const angle=(i*137.51)*Math.PI/180,d=52+i%5*13
+  return '<i style="--dx:'+Math.round(Math.cos(angle)*d)+'px;--dy:'+Math.round(Math.sin(angle)*d*.72)+'px;--spin:'+(i*91)+'deg;--wait:'+(i%4*42+240)+'ms"></i>'
+ }).join(''):''
+ const check='<div class="finishSeal'+(animate?' celebrate':'')+'" aria-hidden="true">'+ribbons+
+ '<svg viewBox="0 0 88 88" fill="none"><circle cx="44" cy="44" r="39" fill="#124d40"/><circle cx="44" cy="44" r="34" stroke="#e4bf78" stroke-width="1"/><path d="M27 44l11 11 23-24" stroke="#fff8e9" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/><path d="M73 0l3.4 10L87 14l-10.6 3.6L73 28l-3.6-10.4L59 14l10.4-4z" fill="#e5af4c"/></svg></div>'
+ showFinish(closeFinish+check+finishHeading(animate?'完成啦！':'评分已提交')+
+ '<p class="finishDone">'+workCodes.length+' 件评分已提交</p><p>'+safe(who)+'　·　'+safe(date)+'</p>'+
+ '<p class="fine">已在本机加密保存。跨设备汇总请下载评分文件。</p>'+
+ '<div class="finishActions"><button data-a="downloadReview">下载我的评分</button><button data-a="finishRank" class="primary">查看综合排名 →</button></div>','success')
+}
+async function finishAction(a,k){
+ const sheet=$('#finishSheet')
+ if(finalizing)return
+ if(a==='closeReview'){sheet.close();return}
+ if(a==='finishRank'){sheet.close();page='rank';view='all';render();return}
+ if(a==='goGap'||a==='startGaps'){
+   sheet.close();theme=term='';filter='todo';page='work'
+   code=total(k)==null?k:workCodes.find(v=>total(v)==null)
+   if(!code){filter='';code=workCodes.at(-1);render();checkReview();return}
+   render()
+   const field=$$('.scales fieldset').find(el=>!el.querySelector('[aria-pressed=true]'))
+   if(field){
+    field.classList.add('needsMark')
+    field.querySelector('button')?.focus({preventScroll:true})
+    field.scrollIntoView({block:'nearest'})
+   }
+   return
+ }
+ if(a==='submitReview'){await save;await sync();if(box.open&&who)checkReview();return}
+ if(a==='downloadReview'){
+   const b=mine()
+   if(!receipt(b))return checkReview()
+   try{
+     const one=await encryptReview(version,{...blank(),ballots:[structuredClone(b)]})
+     blobSave('christmas-2026-review-'+Date.now()+'.pophie',one,'application/octet-stream')
+   }catch{const note=sheet.querySelector('.fine');if(note){note.setAttribute('role','alert');note.textContent='评分已保存在本机，文件下载失败。请重试。'}}
+   return
+ }
+ if(a!=='confirmReview'||!sheet.open||!checkedMarks)return
+ finalizing=true
+ sheet.querySelectorAll('button').forEach(el=>el.disabled=true)
+ const expected=checkedMarks,reviewer=checkedName
+ const confirmButton=sheet.querySelector('[data-a=confirmReview]')
+ if(confirmButton)confirmButton.textContent='提交中…'
+ try{
+   await save;await sync()
+   if(fault||pending||who!==reviewer||markSet(mine())!==expected)return finishIssue(blocked||'评分已变动，请重新核对后提交。')
+   if(!receipt(mine())){
+     // Let the existing encrypted writer serialize this change with autosave and other tabs.
+     mine().submission={at:stamp(),marks:expected}
+     persist()
+     await save
+   }
+   await sync()
+   if(fault&&who===reviewer&&mine())delete mine().submission
+   if(fault||pending||who!==reviewer||receipt(mine())?.marks!==expected||!previous||previous!==localStorage.getItem(storage)){
+     return finishIssue(blocked||'另一页已更新评分，请核对后重新提交。')
+   }
+   refreshFinish();showReceipt(true)
+ }catch{finishIssue('无法确认本机保存结果。请先备份评分，再重新检查。')}
+ finally{finalizing=false;checkedMarks='';checkedName=''}
+}
+
  const validName=s=>typeof s==='string'&&s.trim().length>0&&s.length<=32&&!/[\u0000-\u001f]/.test(s)
  function blobSave(name,data,type){
   const a=document.createElement('a'),url=URL.createObjectURL(new Blob([data],{type}));a.href=url;a.download=name;box.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)
@@ -1578,6 +1712,7 @@ const winterDesk=(()=>{
    ok(new Set(s.former.map(v=>v[0])).size===s.former.length)
   }
   for(const b of s.ballots){ok(validName(b.name)&&objs(b.rows));for(const [k,v] of Object.entries(b.rows))ok(ks.has(k)&&Array.isArray(v.s)&&v.s.length===4&&v.s.every(n=>n===null||digit(n))&&typeof v.note==='string'&&v.note.length<=1500&&Number.isFinite(Date.parse(v.when)))}
+  for(const b of s.ballots)reconcileReceipt(b)
   for(const [g,v]of Object.entries(s.owners))ok(gs.has(g)&&['','yes','no'].includes(v))
   for(const [g,v]of Object.entries(s.aliases))ok(gs.has(g)&&typeof v==='string'&&v.trim()&&v.length<=100)
   for(const [k,v]of Object.entries(s.checks))ok(ks.has(k)&&typeof v==='boolean')
@@ -1600,7 +1735,7 @@ const winterDesk=(()=>{
  }
  function progress(b){
    const vals=Object.values(b?.rows||{}),n=vals.filter(v=>points(v)!=null).length,d=vals.length-n
-   return n+' 件已评'+(d?' · '+d+' 件未完':'')
+   return n+' 件已评'+(receipt(b)?' · 已提交':'')+(d?' · '+d+' 件未完':'')
  }
  function partial(k){const v=vote(k);return !v?'—':points(v)??(v.s.filter(digit).length+'/4')}
  function remember(name,keep=true){
@@ -1659,11 +1794,19 @@ const winterDesk=(()=>{
     const s=v.s.map((n,i)=>combine(a?.s[i]??null,n,c.s[i]))
     b.rows[k]={s,note:combine(a?.note??'',v.note,c.note),when:Date.parse(c.when)>Date.parse(v.when)?c.when:v.when}
    }
+   if(!exact(last?.submission,edited.submission)){
+     if(edited.submission&&edited.submission.marks===markSet(b)){
+       if(!receipt(b)||Date.parse(edited.submission.at)>Date.parse(b.submission.at))b.submission=structuredClone(edited.submission)
+     }else if(!edited.submission&&exact(last?.submission,b.submission))delete b.submission
+   }
   }
   return validate(doc)
  }
  function paintExternal(old){
    if(!box?.open||page==='gate'||!$('#screen'))return
+   if($('#finishSheet')?.open&&!finalizing&&!exact(old.ballots.find(b=>b.name===who),mine())){
+     $('#finishSheet').close();say('另一页已更新评分，请重新检查。')
+   }
    if(who&&!mine())who=resolveID(who)
    if(who&&!mine()){who='';page='login';code='';render();return}
    if(page==='login'){
@@ -1671,6 +1814,7 @@ const winterDesk=(()=>{
     render();$('#reviewer').value=keep;$('#rememberMe').checked=was;if($('#stay'))$('#stay').checked=st
     return
    }
+   refreshFinish()
    if(page==='work'){
     const active=ui.activeElement
     const affected=!exact(old.ballots.map(b=>b.rows[code]),state.ballots.map(b=>b.rows[code]))||['awards','owners','checks','aliases'].some(k=>!exact(old[k],state[k]))
@@ -1679,7 +1823,7 @@ const winterDesk=(()=>{
      const focus=active?.id,range=focus==='note'?[active.selectionStart,active.selectionEnd]:null
      const panelOpen=!!$('#scores .nomination')?.open
      if(focus==='alias'&&active.value!==active.defaultValue){say('另一个标签已更新，请先核对署名。');return}
-     $('#scores').innerHTML=panel()
+     $('#scores').innerHTML=panel();refreshFinish()
      if(panelOpen&&$('#scores .nomination'))$('#scores .nomination').open=true
      if(range&&$('#note')){$('#note').focus({preventScroll:true});$('#note').setSelectionRange(...range)}
     }
@@ -1946,6 +2090,69 @@ const winterDesk=(()=>{
 #desk .dedupe button{max-width:100%;overflow-wrap:anywhere}
 #desk #confirmID button{font-weight:650}
 
+/* Review completion */
+#desk #submitReview{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;min-width:86px}
+#desk #submitReview[data-phase=sent]{background:var(--soft);color:var(--green);border-color:#bbd5c9}
+#desk #submitReview[data-phase=sent]::before{content:"✓"}
+#desk #submitReview[data-phase=ready]::before{content:"";width:7px;height:7px;background:#f3cd7b;border-radius:50%}
+#desk #finishSheet{width:min(450px,calc(100vw - 28px));padding:0;inset:0;border:none;position:fixed;margin:auto;border-radius:22px;box-shadow:0 18px 84px #0c251e42;background:#fffefa;color:var(--ink);font:inherit;max-height:92vh;max-height:92dvh;overscroll-behavior:contain}
+#desk #finishSheet::backdrop{background:#0a231e78;backdrop-filter:blur(4px)}
+#desk #finishSheet [data-finish]{padding:30px;display:flex;flex-direction:column;max-height:92vh;max-height:92dvh;position:relative}
+#desk #finishSheet .x{border:0;color:var(--dim);font-size:23px;top:12px;right:12px;background:transparent}
+#desk #finishTitle{font-size:26px;outline:0;line-height:1.35}
+#desk .finishOverline{color:var(--green);font-weight:650;font-size:12px;letter-spacing:.05em;padding-right:35px;margin-bottom:8px}
+#desk .finishActions,#desk .finishCounts{display:flex;align-items:center;gap:10px;margin-top:20px}
+#desk .finishActions button{flex:1;min-height:44px;padding:10px 6px}
+#desk .finishActions .primary{flex:1.35}
+#desk .finishCounts{padding:16px 0;margin:15px 0;background:var(--soft);border-radius:14px;color:var(--green);gap:0}
+#desk .finishCounts div{flex:1;text-align:center;font-size:12px}
+#desk .finishCounts div+div{border-left:1px solid #c2d5cb}
+#desk .finishCounts b{display:block;font-size:25px;line-height:1.24;font-weight:660}
+#desk .gapList{min-height:0;max-height:min(385px,49vh);overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;margin:8px -6px 0;padding:0 6px}
+#desk .gapList button{display:flex;align-items:center;text-align:left;width:100%;padding:12px;margin:5px 0;gap:12px;border-radius:12px}
+#desk .gapList b{background:#f9ede7;color:var(--wine);font-weight:650;font-size:12px;padding:3px 7px;border-radius:6px;flex:none}
+#desk .gapList span:first-of-type{flex:1}
+#desk .gapList strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#desk .gapList small{display:block;margin-top:3px;color:var(--wine)}
+#desk .gapList span:last-child{color:var(--green);font-size:19px}
+#desk fieldset.needsMark{scroll-margin-block:20px 65px}
+#desk fieldset.needsMark legend::after{content:"待补评";font-size:11px;color:var(--wine);background:#faeee9;border-radius:5px;padding:2px 5px;margin-left:9px}
+#desk #finishSheet [data-finish=success]{text-align:center;overflow-y:auto}
+#desk .finishSeal{height:96px;flex:none;display:grid;place-items:center;position:relative;margin:5px 0 10px}
+#desk .finishSeal svg{width:84px;height:84px;z-index:1}
+#desk .finishSeal i{position:absolute;top:50%;left:50%;width:5px;height:10px;border-radius:2px;background:#d5a448;opacity:0}
+#desk .finishSeal i:nth-child(3n){background:#9f4147;height:6px}
+#desk .finishSeal i:nth-child(3n+1){background:#398372;border-radius:50%;height:5px}
+#desk #finishSheet .finishDone{color:var(--green);font-weight:600;margin:6px auto 0}
+#desk #finishSheet .fine{font-size:13px;line-height:1.65}
+@media(prefers-reduced-motion:no-preference){
+ #desk .celebrate svg{animation:reviewStamp .55s cubic-bezier(.2,.76,.3,1) both}
+ #desk .celebrate path:first-of-type{stroke-dasharray:1;animation:reviewTick .34s .18s ease-out both}
+ #desk .celebrate path:last-child{transform-origin:73px 14px;animation:reviewStar .52s .4s ease-out both}
+ #desk .celebrate i{animation:reviewPop .92s var(--wait) ease-out both}
+ #desk .celebrate+#finishTitle{animation:reviewTitle .4s .18s ease-out both}
+}
+@keyframes reviewStamp{0%{transform:scale(.4);opacity:0}54%{transform:scale(1.1);opacity:1}78%{transform:scale(.95)}100%{transform:scale(1)}}
+@keyframes reviewTick{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes reviewStar{0%{transform:scale(0) rotate(-55deg)}65%{transform:scale(1.28)}100%{transform:scale(1)}}
+@keyframes reviewTitle{from{transform:translateY(5px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes reviewPop{0%{opacity:0;transform:translate(0,0)}12%{opacity:1}65%{opacity:1;transform:translate(var(--dx),var(--dy)) rotate(var(--spin))}100%{opacity:0;transform:translate(var(--dx),calc(var(--dy) + 18px)) rotate(calc(var(--spin) + 90deg))}}
+@media(max-width:580px){
+ #desk header b{display:none}
+ #desk header{padding:7px 8px 3px;gap:4px;flex-wrap:nowrap}
+ #desk #submitReview{min-width:67px;padding:6px;gap:3px}
+ #desk #finishSheet [data-finish]{padding:24px 18px 19px}
+ #desk #finishTitle{font-size:23px}
+ #desk #finishSheet .x{top:8px;right:8px}
+ #desk .finishActions{gap:7px;margin-top:16px}
+ #desk .gapList button{min-height:64px;gap:8px}
+ #desk #status{line-height:1.2}
+}
+@media(max-width:360px){
+ #desk header button{padding-inline:5px;white-space:nowrap}
+ #desk #status{max-width:38px;font-size:10px}
+}
+
 
 #desk .entry button.aiPeek{border:none;width:100%;color:var(--green);font-weight:600;background:var(--soft);font-size:14px;min-height:40px;margin:4px 0 2px}
 #desk .aiTop{padding:22px 24px;background:#15483f;color:#fffef6;border-radius:18px}
@@ -2029,9 +2236,10 @@ const winterDesk=(()=>{
 @media(max-width:520px){.winterMovie.featureFilm .movieStart img{height:39svh}.winterMovie.featureFilm .movieStart>span{padding:8px 12px;font-size:12px;gap:8px}}
 
 
-#desk video{width:100%;max-height:54vh;background:#101312}#desk .entry button{overflow-wrap:anywhere}#desk header button[title]{max-width:24%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#desk .original{font-size:15px}#desk .by{overflow-wrap:anywhere} #desk #lineup{position:relative}#desk #scores label{font-size:13px}#desk #preview .story{color:#1c312d} @media(max-width:390px){#desk header b{display:none}}</style><dialog aria-label="圣诞评选" id="desk"><div id="screen"></div><div hidden id="toast" role="status"></div><input hidden id="restore" type="file" accept=".pophie"><input hidden id="invite" type="file" accept=".json"></dialog>`
+#desk video{width:100%;max-height:54vh;background:#101312}#desk .entry button{overflow-wrap:anywhere}#desk header button[title]{max-width:24%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#desk .original{font-size:15px}#desk .by{overflow-wrap:anywhere} #desk #lineup{position:relative}#desk #scores label{font-size:13px}#desk #preview .story{color:#1c312d} @media(max-width:390px){#desk header b{display:none}}</style><dialog aria-label="圣诞评选" id="desk"><div id="screen"></div><dialog id="finishSheet" aria-labelledby="finishTitle"></dialog><div hidden id="toast" role="status"></div><input hidden id="restore" type="file" accept=".pophie"><input hidden id="invite" type="file" accept=".json"></dialog>`
   box=$('#desk')
-  box.onclose=()=>{document.documentElement.style.overflow=priorScroll;$('#screen').replaceChildren()}
+  $('#finishSheet').addEventListener('cancel',ev=>{if(finalizing)ev.preventDefault()})
+  box.onclose=()=>{if($('#finishSheet').open)$('#finishSheet').close();document.documentElement.style.overflow=priorScroll;$('#screen').replaceChildren()}
   ui.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(b){ev.preventDefault();act(b.dataset.a,b.dataset.k,b)}})
   ui.addEventListener('submit',ev=>{ev.preventDefault();if(page==='gate')unlock($('#inv').value);else login()})
   ui.addEventListener('change',async ev=>{
@@ -2146,8 +2354,8 @@ const winterDesk=(()=>{
 
 
  function toolbar(){
-  return `<header><button data-a="exit">← 看板</button><b>圣诞评选</b><div class="spacer"></div><span id="status">${statusText()}</span><button data-a="switch" title="切换评委">${safe(who)} ⇄</button><button data-a="tools">备份</button></header>
-  <nav>${[['work','逐件评分'],['rank','综合排名'],['awards','拟奖名单'],['ai','AI 初评']].map(([k,n])=>`<button data-a="${k}" aria-pressed="${page===k||page==='preview'&&k==='awards'}">${n}</button>`).join('')}<div class="spacer"></div><span id="meter">${done()} / 62</span></nav>
+  return `<header><button data-a="exit">← 看板</button><b>圣诞评选</b><div class="spacer"></div><span id="status">${statusText()}</span><button data-a="switch" title="切换评委">${safe(who)} ⇄</button><button data-a="tools">备份</button><button id="submitReview" data-a="submitReview" class="primary" aria-haspopup="dialog">${finishLabel()}</button></header>
+  <nav>${[['work','逐件评分'],['rank','综合排名'],['awards','拟奖名单'],['ai','AI 初评']].map(([k,n])=>`<button data-a="${k}" aria-pressed="${page===k||page==='preview'&&k==='awards'}">${n}</button>`).join('')}<div class="spacer"></div><span id="meter" aria-live="polite">${done()} / ${workCodes.length}</span></nav>
   <div id="saveAlert" role="alert" ${fault?'':'hidden'}>${safe(blocked)}</div>
   <div id="tools" hidden><button data-a="backup">下载加密备份</button><button data-a="import">合并评分</button><button data-a="resume">恢复全部进度</button><button data-a="csv">导出评分 CSV</button><small>同一浏览器自动保存。换设备请先下载加密备份，再合并评分。</small>${anotherID()}</div>`
  }
@@ -2159,7 +2367,7 @@ const winterDesk=(()=>{
  const lineup=()=>subset().map(x=>`<button class="piece" aria-current="${x.code===code}" data-a="piece" data-k="${x.code}">${alt(x)}<span><small>${x.clip?'<span class="playBadge">▶ </span>':''}${x.code} · ${safe(x.by)} ${approved(x)?'':'待核'}</small><b>${safe(x.title)}</b></span><strong>${partial(x.code)}</strong></button>`).join('')||'<button data-a="reset">清除筛选</button>'
  function track(){const item=$('.piece[aria-current=true]'),el=$('#lineup');if(item&&el){el.scrollLeft=item.offsetLeft-el.offsetLeft-20;el.scrollTop=item.offsetTop-el.offsetTop-40}}
  function applyFilters(){const list=subset();if(!list.some(x=>x.code===code))code=list[0]?.code||''
-  $('#lineup').innerHTML=lineup();$('#preview').innerHTML=article();$('#scores').innerHTML=panel();track()
+  $('#lineup').innerHTML=lineup();$('#preview').innerHTML=article();$('#scores').innerHTML=panel();track();refreshFinish()
  }
  const srcLink=x=>`<a href="${safe(x.links[0][1])}" target="_blank" rel="noopener noreferrer">${x.linked?"查看独立原帖":"查看原帖"} ↗</a>`
  function fullBody(x){
@@ -2287,10 +2495,10 @@ function ranking(){
  gs.add(group(x));return true})
  if(view==='mine')data.sort((a,b)=>total(b.code)-total(a.code))
  const value=x=>view==='mine'?total(x.code):x.avg
- return `<div class="summary"><h2>综合排名</h2><p>统计本机已填写或合并的人工评分。AI 作为独立参考。</p><p>已有 ${list.length} 件完成评分，覆盖 ${new Set(list.map(group)).size} 个署名组。仅计完整打分，按评委均分排名，同分并列。</p>
+ return `<div class="summary"><h2>综合排名</h2><p>统计本机已填写或合并的人工评分。AI 作为独立参考。</p><p>本机已提交 ${state.ballots.filter(b=>receipt(b)).length} 份评分。已有 ${list.length} 件完成评分，覆盖 ${new Set(list.map(group)).size} 个署名组。仅计完整打分，按评委均分排名，同分并列。</p>
  <div class="rankbar"><button data-a="ai">查看 AI 初评</button>${select('rankView','排名范围',[['all','全部已评'],['best','每组最高分 · 已过核'],['mine','我的评分'],['flag','仍待核对'],['yes','已持有 · 每组最高'],['no','未持有 · 每组最高']],view)}<button data-a="csv">导出评分 CSV</button><button data-a="import">合并评分</button></div>
  ${!data.length?'<div class="empty">这里还没有完成的评分。<button data-a="work">去评分 →</button></div>':data.map((x,i)=>`<article class="ranking"><button data-a="rWork" data-k="${x.code}"><strong>${data.findIndex(z=>value(z)===value(x))+1}</strong>${alt(x)}<span><small>${x.code} · ${safe(x.by)}　${!approved(x)?'待核对':safe(prizes.find(z=>z[0]===state.awards[x.code])?.[1]||'')}</small><b>${e(x.title)}</b></span><span class="avg">${num(value(x))}<small>${ballots(x.code).length} 人评</small></span></button>
- <details><summary>分项与拟奖</summary><small>主题 / 共鸣 / 细节 / 创意</small>${ballots(x.code).map(b=>`<div class="judgeLine"><b>${safe(b.name)} · ${points(b.rows[x.code])} 分</b>　${b.rows[x.code].s.join(' / ')}　${e(b.rows[x.code].note)}</div>`).join('')}
+ <details><summary>分项与拟奖</summary><small>主题 / 共鸣 / 细节 / 创意</small>${ballots(x.code).map(b=>`<div class="judgeLine"><b>${safe(b.name)} · ${points(b.rows[x.code])} 分${receipt(b)?' · 已提交':''}</b>　${b.rows[x.code].s.join(' / ')}　${e(b.rows[x.code].note)}</div>`).join('')}
  ${aiCompare(x)}<button data-a="decide" data-k="${x.code}">核对身份与拟奖</button> ${srcLink(x)}</details></article>`).join('')}</div>`
 }
 function shortList(){
@@ -2314,6 +2522,7 @@ function render(){
  box.classList.toggle('narrow',entry)
  $('#screen').innerHTML=entry?gate():page==='ai'?(who?toolbar():aiNav())+aiPage():toolbar()+(page==='work'?`<main><aside>${options()}<div id="lineup">${lineup()}</div></aside><section id="preview">${article()}</section><section id="scores">${panel()}</section></main>`:page==='rank'?ranking():page==='preview'?announcement():shortList())
  if(page==='work')track()
+ refreshFinish()
  box.scrollTop=0
 }
 function edit(){
@@ -2337,6 +2546,7 @@ function setAlias(v){
 }
 function openDecide(){
  $('#scores').innerHTML=panel()
+ refreshFinish()
  const b=$('#scores .nomination')
  if(b){b.open=true;b.scrollIntoView({block:'nearest'})}
 }
@@ -2373,7 +2583,9 @@ async function restore(el){
  if(!old){draft.ballots.push(b);continue}
  for(const [k,v]of Object.entries(b.rows)){
  if(!old.rows[k]||Date.parse(v.when)>Date.parse(old.rows[k].when))old.rows[k]=v
- }}
+ }
+ if(receipt(b)&&b.submission.marks===markSet(old)&&(!receipt(old)||Date.parse(old.submission.at)<Date.parse(b.submission.at)))old.submission=b.submission
+ }
  if(!confirm('合并 '+a.ballots.length+' 个评委 ID 的评分？同 ID 同作品保留较新的记录，拟奖名单不变。'))return
  state=validate(draft)
  }
@@ -2381,6 +2593,8 @@ async function restore(el){
  }catch{say('读取失败。请使用本次圣诞评选的有效备份。')}finally{el.value=''}
 }
 async function act(a,k,b){
+ if(a==='submitReview'||b.closest('#finishSheet')||(a==='next'&&b.dataset.finish==='yes'))return finishAction(a==='next'?'submitReview':a,k)
+ if(finalizing)return
  if(a==='exit'){box.close();return}
  if(fault&&['clear','score','award','unaward','recent','import','resume','joinID'].includes(a))return say(blocked)
  if(a==='recent'){$('#reviewer').value=state.ballots[+k].name;await login();return}
@@ -2402,14 +2616,20 @@ async function act(a,k,b){
  if(a==='piece')code=k
  else if(i===-1)code=items.find(x=>x.code>code)?.code||items[0]?.code||''
  else code=items[(i+(a==='prev'?-1:1)+items.length)%items.length]?.code||''
+ if(!code&&filter==='todo'&&done()===workCodes.length){code=workCodes.at(-1);filter=term=theme='';render();return finishAction('submitReview')}
  if(!code){say('已没有匹配作品。');theme=filter=term='';page='rank'}
  render();return}
  if(a==='clear'){
  if(state.awards[code])return say('请先移除拟奖。')
- if(vote(code)&&confirm('清空你对 '+code+' 的分数和备注？')){delete mine().rows[code];persist();render()}return}
+ if(vote(code)&&confirm('清空你对 '+code+' 的分数和备注？')){delete mine().rows[code];reconcileReceipt(mine());persist();render()}return}
  if(a==='score'){
  const [i,n]=k.split('-').map(Number)
- edit().s[i]=n;persist()
+ const wasSubmitted=!!receipt(mine()),wasComplete=done()===workCodes.length
+ if(vote(code)?.s[i]===n)return
+ edit().s[i]=n;reconcileReceipt(mine());persist();refreshFinish()
+ b.closest('fieldset')?.classList.remove('needsMark')
+ if(wasSubmitted)say('评分已修改，请重新提交。')
+ else if(!wasComplete&&done()===workCodes.length)say('全部评完啦！点击「提交评分」做最后检查。')
  for(const btn of b.parentElement.children)btn.setAttribute('aria-pressed',btn===b)
  $('#total').textContent=num(total(code));$('#meter').textContent=done()+' / 62'
  const item=$('.piece[data-k="'+code+'"] strong');if(item)item.textContent=partial(code)
