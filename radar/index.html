@@ -1199,7 +1199,7 @@ function reviewStore(method,val){
  tx.oncomplete=()=>{db.close();resolve(a.result)};tx.onabort=()=>{db.close();reject(tx.error)}}
  })
 }
-const reviewFile='holiday-6634e712240796.bin'
+const reviewFile='holiday-2ba028c48b5c25.bin'
 async function winterFetch(file){
  if(!/^(?:holiday|winter)-[a-f0-9]+\.bin$/.test(file))throw Error('file')
  const ctrl=new AbortController(),stop=setTimeout(()=>ctrl.abort(),40000)
@@ -1270,7 +1270,7 @@ async function loadHoliday(code='',remember=false){
  refreshWinter()
  return !!reviewData
  })()
- try{return await reviewBusy}finally{reviewBusy=null;if(directAI){directAI=false;winterDesk.open('ai')}else if(directJudge){directJudge=false;winterDesk.open('login')}}
+ try{return await reviewBusy}finally{reviewBusy=null;if(directAI){directAI=false;winterDesk.open('ai')}else if(directJudge){directJudge=false;const item=new URLSearchParams(location.search).get('work');winterDesk.open('login',fullSet.some(r=>r[6]===item)?item:'')}}
 }
 root.addEventListener('click',async e=>{
  const b=e.target.closest('[data-winter]')
@@ -1782,6 +1782,12 @@ const winterDesk=(()=>{
 #desk .submissionText .translated,#desk .aiFoot details[open] .submissionText .translated{background:#f1f6f3;border-radius:10px;padding:14px;color:#183e35;line-height:1.85}
 #desk .aiFoot .submissionText{margin-top:4px}
 
+#desk .submissionText .translated{margin:10px 0 4px;line-height:1.85;white-space:pre-wrap;font-size:15px;overflow-wrap:anywhere;word-break:normal}
+#desk .submissionText .zhBlock>summary{color:var(--green);font-weight:650}
+#desk .submissionText .zhBlock{scroll-margin-top:12px}
+#desk .submissionText details[open] summary{overflow-wrap:anywhere}
+@media(max-width:720px){#desk .submissionText .translated{font-size:16px;line-height:1.8}}
+
 #desk video{width:100%;max-height:54vh;background:#101312}#desk .entry button{overflow-wrap:anywhere}#desk header button[title]{max-width:24%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#desk .original{font-size:15px}#desk .by{overflow-wrap:anywhere} #desk #lineup{position:relative}#desk #scores label{font-size:13px}#desk #preview .story{color:#1c312d} @media(max-width:390px){#desk header b{display:none}}</style><dialog aria-label="圣诞评选" id="desk"><div id="screen"></div><div hidden id="toast" role="status"></div><input hidden id="restore" type="file" accept=".pophie"><input hidden id="invite" type="file" accept=".json"></dialog>`
   box=$('#desk')
   box.onclose=()=>{document.documentElement.style.overflow=priorScroll;$('#screen').replaceChildren()}
@@ -1916,13 +1922,13 @@ const winterDesk=(()=>{
  }
  const srcLink=x=>`<a href="${safe(x.links[0][1])}" target="_blank" rel="noopener noreferrer">${x.linked?"查看独立原帖":"查看原帖"} ↗</a>`
  function fullBody(x){
-  const purpose=x.linked?'独立帖全文':x.transcribed?'来信全文 · 依原图转录':x.partText?'节选，请结合原帖评审':''
-  const inFull=!!(x.linked||x.transcribed||x.caption||x.lang)
+  const purpose=x.tagsOnly?'话题标签':x.linked?'独立帖全文':x.transcribed?'来信全文 · 依原图转录':x.partText?'节选':''
   const text=`<div class="original" lang="${safe(x.lang||'und')}">${safe(x.original)}</div>`
-  const zh=x.zh&&x.zh!==x.desc?`<div class="original translated" lang="zh-CN">${safe(x.zh)}</div>`:''
   const caption=x.caption?`<div class="noteLabel">${safe(x.supplement)}</div><div class="original" lang="${safe(x.lang||'und')}">${safe(x.caption)}</div>`:''
-  return `<div class="submissionText"><details open><summary>投稿原文${purpose?' · '+purpose:''}</summary>${text}${caption}</details>${zh?(inFull?`<details open><summary>${safe(x.mode||'中文译文')}</summary>${zh}</details>`:zh):''}</div>`
+  const zh=x.zh?`<details open class="zhBlock"><summary>${safe(x.mode||'中文译文')}</summary><div class="translated" lang="zh-CN">${safe(x.zh)}</div></details>`:'<p class="fine">该作品的译文未能载入。请重新打开评审页。</p>'
+  return `<div class="submissionText">${zh}<details open><summary>投稿原文${purpose?' · '+purpose:''}</summary>${text}${caption}</details></div>`
  }
+
  function article(){
   const x=cur();if(!x)return '<p>没有匹配的投稿。<button data-a="reset">查看全部</button></p>'
   return `<div class="meta"><b>${code}　${safe(x.type)}</b><span>${safe(x.src)}${x.date?" · "+safe(x.date):""}</span>${srcLink(x)}</div><h2>${safe(x.title)}</h2>
@@ -1985,7 +1991,7 @@ function aiRows(){
  ${warning?`<div class="aiCaution">${safe(warning)}</div>`:''}
  <div class="aiFoot"><details ${aiQuery.trim().toUpperCase()===x.code?"open":""}><summary>看作品与原帖</summary>
  <div>${references}　${y.extra&&!x.linked?`<a target="_blank" rel="noopener noreferrer" href="${safe(y.extra)}">补看完整故事 ↗</a>`:''}</div>
- ${x.linked||x.transcribed||x.lang?fullBody(x):`<div class="original" lang="und">${safe(x.original)}</div>`}
+ ${fullBody(x)}
  ${x.photos.length?`<div class="thumbs">${x.photos.map((src,i)=>`<button data-a="aiImage" data-k="${x.code}" data-i="${i}" aria-label="放大第 ${i+1} 张"><img alt="" loading="lazy" src="${src}"></button>`).join('')}</div>`:''}
  ${x.clip?`<button data-a="aiClip" data-k="${x.code}">▶ 播放投稿视频</button>`:''}</details>
  <div>${comparison!=null?`<small>本机评委均分 ${num(comparison)}</small>`:''}<button data-a="aiWork" data-k="${x.code}">${who?'去评分':'登录评分'} →</button></div></div></article>`
