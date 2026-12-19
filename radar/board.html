@@ -36,7 +36,7 @@
  const file=map[route==='results'||route.startsWith('christmas-2026')?'christmas-2026':route];if(file){const link=document.createElement('link');link.rel='preload';link.as='fetch';link.crossOrigin='anonymous';link.href=file;document.head.append(link)}
  const secret=Uint8Array.from(atob(found[1].replaceAll('-','+').replaceAll('_','/')+'='),v=>v.charCodeAt(0))
  const k=await crypto.subtle.importKey('raw',secret,'AES-GCM',false,['decrypt'])
- const f=await fetch('pm5-d16b23c17cb7b6.bin',{credentials:'omit',referrerPolicy:'no-referrer'})
+ const f=await fetch('pm5-039eec9cbaea65.bin',{credentials:'omit',referrerPolicy:'no-referrer'})
  if(!f.ok)throw Error()
  const b=new Uint8Array(await f.arrayBuffer())
  const data=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(0,12),additionalData:new TextEncoder().encode('reader')},k,b.subarray(12))
