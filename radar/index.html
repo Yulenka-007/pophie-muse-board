@@ -1274,12 +1274,13 @@ const holidayStorage='radar-review-christmas-2026',reviewText=new TextEncoder(),
 const parse64=s=>Uint8Array.from(atob(s.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0))
 const reviewRow=id=>reviewData?.rows[id]||{},viewLabel=x=>x==='OOTD'?'穿搭':x
 let reviewCached=null,reviewKey='',reviewState='public',reviewData=null,reviewSecret=null,reviewRemember=false,reviewBusy=null
-const teamRoute=base+'/team',juryRoute=base+'/judge',criticURL=base+'/ai',reviewToken=location.hash.match(/^(#(?:results(?:\/christmas-2026)?|christmas-2026(?:\/(?:judge|team|ai|stories|ootd|letters))?))~([\w-]{43})$/)
+const awardRoute=base+'/awards',teamRoute=base+'/team',juryRoute=base+'/judge',criticURL=base+'/ai',reviewToken=location.hash.match(/^(#(?:results(?:\/christmas-2026)?|christmas-2026(?:\/(?:judge|team|awards|ai|stories|ootd|letters))?))~([\w-]{43})$/)
+let directAward=(reviewToken?.[1]||location.hash)===awardRoute
 let directTeam=(reviewToken?.[1]||location.hash)===teamRoute
 let directJudge=(reviewToken?.[1]||location.hash)===juryRoute
 let directAI=(reviewToken?.[1]||location.hash)===criticURL
 if(reviewToken)reviewKey=reviewToken[2]
-if(directTeam)history.replaceState(null,'',base)
+if(directTeam||directAward)history.replaceState(null,'',base)
 else if(directJudge||directAI||reviewToken)history.replaceState(null,'',(directJudge||directAI)?base:reviewToken[1])
 if(!reviewKey)try{reviewKey=sessionStorage.getItem(holidayStorage)||''}catch{}
 if(reviewKey)reviewState='loading'
@@ -1324,10 +1325,10 @@ async function reviewAsset(label){
 }
 function reportStrip(){
  const ok=!!reviewData
- return `<section class="holidayUpdate winterAccess"><div class="winterIntro"><b>圣诞评选</b><span>12 月 17 日已截止　·　62 件候选　·　34 个署名组</span>
+ return `<section class="holidayUpdate winterAccess"><div class="winterIntro"><b>圣诞评选 · 62 件投稿，34 个署名组</b><span>三期合计 16 名　·　糯宝 1 台　·　圣诞外套 5 件　·　圣诞眼睛全系列 10 份</span>
  <small>${ok?Object.values(reviewData.rows).filter(x=>x.photos?.length).length+' 件有图，含 '+Object.values(reviewData.rows).reduce((n,x)=>n+(x.photos?.length||0),0)+' 张配图及视频封面。另有 '+Object.values(reviewData.rows).reduce((n,x)=>n+(x.movieIds?.length||(x.clip?1:0)),0)+' 段视频可直接播放，'+Object.values(reviewData.rows).filter(x=>x.outsideClip).length+' 件需到原站观看。':reviewState==='loading'?'正在载入投稿配图…':reviewState==='error'?'未能加载图册，请检查网络或使用完整内部链接。':'投稿配图仅向团队开放。首次使用请打开内部链接。'}</small></div>
- <div class="winterActions"><a class="pickEntry" href="${winterPicks.route}">${icon("book")} 精选 5 件</a>${ok&&reviewData.critic?'<button data-winter="ai">AI 初评 · 62 件</button>':''}<button data-winter="login">${icon('trophy')}${ok?'进入评分':'看图与评分'}</button>${ok?'<button data-winter="team">评分看板</button><button data-winter="awards">拟奖名单</button>':'<button data-winter="team">评分看板</button><button data-winter="help">打开内部图册</button>'}</div>
- <details><summary>收录口径与评选工具</summary><p>12 月 18 日按北京时间核对。社区截至 10:48，Discord 10:57，YouTube 11:17，其他渠道 11:18 前。86 条出处按同一作品合并，含 4 件待核。另有 1 件迟交、3 件早期视频单列。所有人都可参评，持有情况只用于分奖。</p>${ok?'<button data-judging>旧版初审表</button> <button data-teamlock>退出并忘记此设备</button>':''}</details></section>`
+ <div class="winterActions"><a class="pickEntry" href="${winterPicks.route}">${icon("book")} 选读 5 件</a>${ok&&reviewData.critic?'<button data-winter="ai">AI 初评 · 62 件</button>':''}<button data-winter="login">${icon('trophy')}${ok?'进入评分':'看图与评分'}</button>${ok?'<button data-winter="team">评分看板</button><button data-winter="awards">分奖建议 · 16 名</button>':'<button data-winter="team">评分看板</button><button data-winter="help">打开内部图册</button>'}</div>
+ <details><summary>收录口径与评选工具</summary><p>12 月 18 日按北京时间核对。社区截至 10:48，Discord 10:57，YouTube 11:17，其他渠道 11:18 前。归档时共 86 条出处。12 月 21 日补核后共 90 个不同链接，合并为 62 件，含 4 件待核。另有 1 件迟交、3 件早期视频单列。所有人都可参评，持有情况只用于分奖。</p>${ok?'<button data-judging>旧版初审表</button> <button data-teamlock>退出并忘记此设备</button>':''}</details></section>`
 }
 function refreshWinter(){
  if(active===cats[0]){
@@ -1370,6 +1371,17 @@ async function loadHoliday(code='',remember=false){
  const critic=JSON.parse(new TextDecoder().decode(await decryptReview('critic-v1',parse64(encryptedCritic),k)))
  if(critic.v===1&&fullSet.every(r=>critic.rows[r[6]]?.s?.length===4))out.critic=critic
  }catch{}
+ try{
+  const log=JSON.parse(new TextDecoder().decode(await decryptReview('group-review-1',parse64('U5v3m8nanuMvptMw0UiGN0d-LqqE3VBVSIHh1RAsv0FvNLBCw2LrRil9Hk-ENsJl9oFePsHzJ3-TzSCUsPCedVOan8oZas-8gu-BeKg8OqrJHrQhQBxEDcPqXhQiGonx6hnBttbePtgd3zaIDscEbRBQwhI1_oD1TzCSfwxrYvI-OKdoElGP0R7yN8zpG_KRveJ_5OphgoR1TFKn8WNvKXkZThxE5tyZ6g7Gt4rMR9ncAXVqewas8Y7-Gt-Yqr0xOvsjj5sYViY8hiLECg623V7rcWwEJLsTlMbvNVszb6Z47xuuPGPAe-AkB8jOIF5g6JSi34pNHoVnU9d0B3mb6E2sJv7NXSxBZBw848gjwIA4fnIIBDZ5afckEdDELLAvQT3td4pYYti702QBl18XulbGXpaFZlJcKo_5b8gt6NLzk3b1prFqXbAIHYiWOEqKoIA-V9EB8e8CHBQ_GAOd1LjhCIP5ERqPzf_NhO_LVZnzTnMjLmKv8IAtNvM58CzCS8Hnslx1n8nQCHRVXF32EOKGrUci1CYQCkGiCBBM5t5D-9NC5VmKZSvduJDZqdg58uOj5Ckpjjg4xMgj9RhZGHhYnzyn4ZZhyM8JswE63Hll7TDmzK5x4QtRUH7oVtbAbqxHgftP9cCHf46cIBqtacRz2oICWjve1bFRW67cpuuy8mD5oYMKJoJz1YV5-FSngm3U4HC1lhjWyEtNF-3ildldG3Z23JjNidquQkmSC0oi5-VEHfcL7w36CensHzBqBPSoCilumL3hyZZaucfBmxwYr7s6kqlq-yTt5cubBvyJUiQZRF8z3EmVQXiixe1MVmnXZd6x5LIvfaKv70-O-ej4cIGDnYoUg269PiXHc_cKVSYcxXJ_IRd4-CTCL4y-oZfT-0k3PdZQn17UnTHUZuGNzH98P0Sk_LGIETOPn1-8rlOHaUESvaq3y4ZUtCgqnTCsluoro1qby6qNWqqmgK3X-Ue2BT04ZFj22Bw6lfz3s_bqJEsgWVW4HwJxhz_kk0m60NkwHC7RZskMYPBK_JdyOlG9vj8YdCoh2sAzRmiy-tDykslWs6Kmhr3Wi5v1bxzvRw9Hq0JC8w94yNYnqw4a4vzsgrFRdYq-w4SAmScV7SrBIo4RyitxzcCzA1GqdagWh-GyLbS2IplFeki6MmSVRUUZlMAanP3Pw2GDmTeK-io99Mx6nEd14tfJgt_hNLQlfVl3-U7f3ICW3UDiDSy99fWUpKqVkAZPIBZnwHt0DXraVsCRghpBFbO-7ORDWBJ6oJ6SIg0gdAtEZpkrvkfllA7iqk08j4g_C0izeoV4GFkvZdeUB7bRgWdBOx3v3JZ9aEAgniAuC3CTpe8jmPaqcHO0A-ALeFRYnFjlnF6nnFuRg3zCil7KXpQao8VevsnsdOuvK4Sdosaf4xPtOm2h0uYt_IrCIBkAh1voNUhSLCzGhOZcicEP3C4u5LRnfo53y9DxiLIIC_sa5T004kmFl4pozmcc17wcAk_naxYyapDQcxuC0TAvV5FYe1pw55uWiFJ116Bz8_PGb9rMw5YHEu9vtRn0w5NIRr_z83ULyS-dB_IV6kOh5OmsYOR-AOPaPKRaKPrK6iQMNAc0cgZo81fljcuD52savXS9ZadGehtsOLGtGpeZc6OHxRDo3meRGj21OyGJB5UAY3qk4Rl1iIFAxKtcHi8Tq_20jMPBJaP42f54FEWzGFhY4---vnlGl8Vda5fAVHjXXES2Yv96cfyqU2MmIITnBt8G75vk0KoKM30rP4FW4meGg3bjy2lblPNS64qCB7rmXlYbrV7I7lo2UimR2aaAQQeHDUEpj17aYmWTBHPLDfnYtoTDHL8JBjrVF26Pvz-M2n9DLP5548YuauBMRSmpn4FUwscx9ZtHE_oAnAAZpTuaN5Mlb1iEgcqwUbpZWKsmm2aXjsvuDzZz6gNv32nXTlqIbjI-wqFtgAR0ZrtwqXnXiuUh29z3tRJscVa7Q9mAAwNake-XiuLjEyP6p0pn7-01F2BH49VzVO56j61A3srlJCbx0NAXSm25HRMlDh0BOHV8hnqBtPwofuJ-p-B9QrYi3GNKJPx6MPb7i4L5qrD-0cDLsPEWGBszs7GvhwoKl-l2NPNiLXFya11b9lZhba3JEesmUawtGfFSe0s1FILsjDs_Q-1T_Vbo1VZ8KFskMcK_79C8ZlhZ9CkEgp-8nL-cf7lUWip61QBl-QGdNBkOf9vWaA8MX4ifMUstdmMuScC9aLWpUJQ6QG9QFeD1pzwsSZNDG1cmslxAGQBzT6jJxdf2MDwURe-kXQ7SlvSPKqRD_2w3G9PuLzF2jtehtf6xOvoXnEvETcaAkayoo8Hg6oRSF5DK_ozEpD8CjmCRYGOO377n_75AGe1pN8sNMP9ImZHUvB8MHxJqEgCOTFp-1gMK4H6dCZgJRiXHRIWuI_7Hce3wUKqICqhsBdOaMolDjgObW5M3gAgYKLsyEaQr0SAzICDlCMy4lgZsYCbT5_hOeFy-_WMZ4Wyojr7RdKqOJIBrsuZmY3Z4MAc6X7m6_Lg8kDi0aZg5MhwpbNlILNaJ4OMxqrCC68dq-m-PC60x-SbThVG7RuPbG6u4tr5Qrq_VHg9LFVPYNbETut6Q7JmRyy1dHXTMfLc_b00DuNOpfNk-iX9GLzBUX25gaGbJlQaoLqaNcD44JSyaawVCVRvxHaE1DU5C6FJf5OvtnuPM0hBZl-K4F3hF3-bzAcXaBSkH-YSZe_v1jZ3GPyvdCkvYkurWZd4ony-wCM5UKnfKqdIKhKqRBoP7XBLUYFqjR2B1loUaA4A2ATiaDdQF-gdLoEYJBCNR21BAboQq5O1euRZBuLmTYutUVidP38v3Suk-jJgyHXo00kU4etlXNyKHIgUxzarsKqgRnA8kGTiVIvKoRYJXRbhonYAdb_0iwFHstCO6MsXT882JPnsHB8iSiVMEVNkeDb-GyU71CBDUO39Fg5wl3FufSFOfu4lKwblakkeCt2smPjMBL-ONcm4EdqpQBuSPDH7fCPliuT3ww3TUsZfDddW3o-s9UbIuNoht82Wig3qzohcOSDISNgTulpEmEn74ZXFBwbAxdiKZfW76w4iYhWhBdK9rgWLJz3VfhRXHueA'),k)))
+  const rows=Object.values(out.rows)
+  for(const [id,title,url] of log.add){
+   const links=rows.find(y=>y.code===id)?.links
+   if(links&&!links.some(l=>l[1]===url))links.push([title,url])
+  }
+  const [id,url,name]=log.rename,link=rows.find(y=>y.code===id)?.links.find(l=>l[1]===url)
+  if(link)link[0]=name
+  out.groupReview=log
+ }catch{}
  reviewCached=data;reviewData=out;reviewSecret=k;reviewState='open'
  if(remember||saved){try{await reviewStore('keep',{file:reviewFile,bytes:data,key:k});reviewRemember=true}catch{}}
  if(remember||saved)try{sessionStorage.removeItem(holidayStorage)}catch{}else if(token)try{sessionStorage.setItem(holidayStorage,token.trim().split('~').pop())}catch{}
@@ -1377,7 +1389,7 @@ async function loadHoliday(code='',remember=false){
  refreshWinter()
  return !!reviewData
  })()
- try{return await reviewBusy}finally{reviewBusy=null;if(directTeam){directTeam=false;winterDesk.open('team')}else if(directAI){directAI=false;winterDesk.open('ai')}else if(directJudge){directJudge=false;const item=new URLSearchParams(location.search).get('work');winterDesk.open('login',fullSet.some(r=>r[6]===item)?item:'')}}
+ try{return await reviewBusy}finally{reviewBusy=null;if(directAward){directAward=false;winterDesk.open('awards')}else if(directTeam){directTeam=false;winterDesk.open('team')}else if(directAI){directAI=false;winterDesk.open('ai')}else if(directJudge){directJudge=false;const item=new URLSearchParams(location.search).get('work');winterDesk.open('login',fullSet.some(r=>r[6]===item)?item:'')}}
 }
 root.addEventListener('click',async e=>{
  const b=e.target.closest('[data-winter]')
@@ -1390,7 +1402,7 @@ root.addEventListener('click',async e=>{
  const play=e.target.closest('[data-winterplay]')
  if(play)playWinterClip(play,play.dataset.winterplay)
 })
-addEventListener('hashchange',()=>{if(location.hash===teamRoute){history.replaceState(null,'',base);show();winterDesk.open('team');return}if(location.hash===criticURL){history.replaceState(null,'',base);show();winterDesk.open('ai');return}if(location.hash===juryRoute){history.replaceState(null,'',base);show();winterDesk.open('login')}})
+addEventListener('hashchange',()=>{if(location.hash===awardRoute){history.replaceState(null,'',base);show();winterDesk.open('awards');return}if(location.hash===teamRoute){history.replaceState(null,'',base);show();winterDesk.open('team');return}if(location.hash===criticURL){history.replaceState(null,'',base);show();winterDesk.open('ai');return}if(location.hash===juryRoute){history.replaceState(null,'',base);show();winterDesk.open('login')}})
 
 
 // The only playable items come from the private clip index. A still never counts as a playable video.
@@ -1861,6 +1873,11 @@ function teamPaint(changed=false){
    if(changed)teamTableUpdate()
  }else if(page==='work'){
    if($('#teamAtWork'))$('#teamAtWork').innerHTML=teamAtWork()
+ }else if(page==='awards'&&$('#suggestArea')){
+   const el=$('#suggestArea'),pos=$('.summary').scrollTop,opened=$$('#suggestArea details').map(d=>d.open)
+   el.innerHTML=suggestView()
+   $$('#suggestArea details').forEach((d,i)=>{d.open=!!opened[i]})
+   $('.summary').scrollTop=pos
  }else if(page==='rank'&&changed){
    const list=$('.summary'),pos=list?.scrollTop||0,opened=$$('.ranking details[open]').map(el=>el.closest('article').querySelector('button').dataset.k)
    render()
@@ -2762,6 +2779,44 @@ function teamAction(a,k,b){
 #desk #submitReview{white-space:nowrap}
 }
 @media(max-width:380px){#desk nav #meter{display:none}#desk .teamActions small{width:100%}}
+
+#desk .slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:20px 0 12px}
+#desk .slots>div{border:1px solid #dfe7df;background:white;border-radius:14px;padding:14px 16px}
+#desk .slots>div:first-child{background:#e8f2ed;border-color:#ccdfd6}
+#desk .slots b,#desk .slots small,#desk .slots strong{display:block}
+#desk .slots strong{color:var(--green);font-weight:650;font-size:23px}
+#desk .slots b{font-size:14px;letter-spacing:-.02em}
+#desk .slots span{font-size:12px;color:var(--dim);font-weight:500;margin-left:4px}
+#desk .recGroup,#desk .recReserve{border:1px solid var(--line);background:#fff;margin:14px 0;border-radius:15px;padding:8px 18px}
+#desk .recGroup h3,#desk .recReserve h3{margin:12px 0 9px}
+#desk .recGroup h3 small{float:right}
+#desk .candidate,#desk .mergeGroup>summary{display:grid;grid-template-columns:auto 1fr auto;align-items:center;text-align:left;gap:14px;width:100%;padding:12px 2px;background:none;border:0;border-radius:0;border-top:1px solid var(--line)}
+#desk .mergeGroup summary{list-style:none}
+#desk .candidate:is(:hover,:focus-visible),#desk .mergeGroup>summary:hover{background:#f6faf8}
+#desk :is(.candidate,.mergeGroup) :is(img,.letter){width:49px;height:53px;border-radius:8px;object-fit:cover;background:#f8eae6;color:var(--wine);font-style:normal;text-align:center;line-height:53px;font-size:13px}
+#desk :is(.candidate,.mergeGroup) small{display:block}
+#desk .candidate strong{font-size:21px;text-align:right;font-weight:650;color:var(--green)}
+#desk .candidate b{display:block;font-size:15px;line-height:1.55}
+#desk .mergeGroup{border:0;padding:0;margin:0}
+#desk .mergeGroup>div{display:flex;align-items:center;justify-content:space-between;gap:7px;margin:7px 0}
+#desk .mergeGroup>div button{text-align:left}
+#desk .mergeGroup>div small{flex-shrink:0}
+#desk .recReserve>summary{padding:9px 0}
+#desk .siblings{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:10px 0 14px;font-size:12px;color:var(--dim)}
+#desk .siblings span:first-child{margin-right:5px}
+#desk .siblings :is(button,b){font-size:12px;border:0;background:#f3f5f2;color:var(--green);padding:4px 8px;border-radius:7px}
+#desk .siblings b{background:var(--green);color:white}
+#desk .siblings small{flex:1 0 100%}
+@media(max-width:600px){
+ #desk .slots{grid-template-columns:1fr;gap:5px;margin:14px 0 8px}
+ #desk .slots>div{display:grid;grid-template-columns:1fr auto;align-items:center;padding:9px 12px;border-radius:11px}
+ #desk .slots strong{grid-column:2;grid-row:1/3;font-size:20px}
+ #desk .recGroup,#desk .recReserve{padding:5px 10px}
+ #desk .candidate,#desk .mergeGroup>summary{gap:9px}
+ #desk :is(.candidate,.mergeGroup) :is(img,.letter){width:36px;height:44px;line-height:44px}
+ #desk .candidate strong{font-size:18px}
+ #desk .candidate b{font-size:14px}
+}
 .winterMovie{display:block;width:100%;min-width:0;flex-basis:100%;margin:12px 0}
 .winterMovie .movieBar{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;margin:6px 0}
 .winterMovie .movieState{color:#576e66;font-size:12px;font-variant-numeric:tabular-nums}
@@ -2936,7 +2991,7 @@ function teamAction(a,k,b){
  function article(){
   const x=cur();if(!x)return '<p>没有匹配的投稿。<button data-a="reset">查看全部</button></p>'
   return `<div class="meta"><b>${code}　${safe(x.type)}</b><span>${safe(x.src)}${x.date?" · "+safe(x.date):""}</span>${srcLink(x)}</div><h2>${safe(x.title)}</h2>
-  <div class="by">${safe(x.by)}　·　${safe(x.sourceLabel)}</div>
+  <div class="by">${safe(x.by)}　·　${safe(x.sourceLabel)}</div>${family(x)}
   ${x.clip||x.outsideClip?winterClipMarkup(x.id,'desk'):''}
   ${!x.coverOnly&&x.photos.length?`<div class="media"><button class="frame" data-a="zoom" data-k="0" aria-label="放大投稿图"><img src="${x.photos[0]}" alt="${safe(x.title)}"></button>${(x.stillCount??x.photos.length)>1?`<div class="thumbs">${x.photos.slice(0,x.stillCount??x.photos.length).map((url,i)=>`<button data-a="thumbnail" data-k="${i}" aria-pressed="${i===0}" aria-label="第 ${i+1} 张"><img src="${url}" alt=""></button>`).join('')}</div>`:''}</div>`:''}
   <p class="story">${safe(x.desc)}</p>
@@ -2998,7 +3053,7 @@ function aiRows(){
  ${fullBody(x)}
  ${!x.coverOnly&&x.photos.length?`<div class="thumbs">${x.photos.slice(0,x.stillCount??x.photos.length).map((src,i)=>`<button data-a="aiImage" data-k="${x.code}" data-i="${i}" aria-label="放大第 ${i+1} 张"><img alt="" loading="lazy" src="${src}"></button>`).join('')}</div>`:''}
  ${x.clip||x.outsideClip?winterClipMarkup(x.id,'ai'):''}</details>
- <div>${comparison!=null?`<small>本机评委均分 ${num(comparison)}</small>`:''}<button data-a="aiWork" data-k="${x.code}">${who?'去评分':'登录评分'} →</button></div></div></article>`
+ <div>${comparison!=null?`<small>评委均分 ${num(comparison)}</small>`:''}<button data-a="aiWork" data-k="${x.code}">${who?'去评分':'登录评分'} →</button></div></div></article>`
  }
  let html=''
  if(aiScope==='suggest'||aiScope==='reserve'){
@@ -3017,7 +3072,7 @@ function aiPage(){
  <p>故事 21 件、穿搭 21 件、来信 20 件。按主题 30%、共鸣 30%、细节 25%、创意 15% 评分。每项 0–5 分，折合百分制。</p>
  <details><summary>评审依据和分奖方式</summary><p>优先看作品有没有抓住一个属于自己的圣诞瞬间。想象和真实经历均可，文字与图像同等评审。点赞、持机、是否授权及投稿次数不加分。部分文字为节选，部分视频只核到片段或封面，公布前请再看原帖。</p>
  <p>建议按署名组去重，先看该组高分作品，同分参考奖品适配度。糯宝建议送给未持有者，圣诞外套和眼睛系列建议送给持有者。入选建议需逐一确认本人身份、设备归属和是否重复。先行体验机需另核。奖项建议不会填入正式名单。</p>
- <p>这里是所有持内部链接的评委都能看到的同一份 AI 初评。人工均分只包含本机已填写或合并的评分。AI 初评不参与人工均分。</p></details></div>
+ <p>这里是所有持内部链接的评委都能看到的同一份 AI 初评。人工均分仅统计已提交的评委评分。AI 初评不参与人工均分。</p></details></div>
  <div class="aiSwitch">${[['all','全部',all.length],['suggest','奖项建议',all.filter(y=>y.suggest&&!y.backup).length],['reserve','备选',all.filter(y=>y.backup).length],['check','待核',catalog().filter(x=>x.flag).length]].map(([id,label,n])=>`<button data-a="aiScope" aria-pressed="${aiScope===id}" data-k="${id}">${label} <b>${n}</b></button>`).join('')}</div>
  <div class="aiFind"><input type="search" id="findAI" aria-label="搜索 AI 初评" value="${safe(aiQuery)}" placeholder="编号、作者、作品或评语">${select('aiType','初评主题',[['','全部主题'],['故事','故事'],['穿搭','穿搭'],['来信','来信']],aiType)}</div>
  ${aiScope==='suggest'?'<div class="aiNotice">糯宝 1 份 · 圣诞外套 5 份 · 完整圣诞眼睛系列 10 份。持有情况和跨平台署名待确认。</div>':''}
@@ -3056,10 +3111,84 @@ function ranking(){
  <details><summary>分项与拟奖</summary><small>主题 / 共鸣 / 细节 / 创意</small>${ballots(x.code).map(b=>`<div class="judgeLine"><b>${safe(b.name)} · ${points(b.rows[x.code])} 分${receipt(b)?' · 已提交':''}</b>　${b.rows[x.code].s.join(' / ')}　${e(b.rows[x.code].note)}</div>`).join('')}
  ${aiCompare(x)}<button data-a="decide" data-k="${x.code}">核对身份与拟奖</button> ${srcLink(x)}</details></article>`).join('')}</div>`
 }
+function family(x){
+ const all=catalog(),g=all.filter(y=>group(x)===group(y))
+ const extras=reviewData.groupReview,shared=extras?.samePhoto.find(ids=>ids.includes(x.code)),cross=extras?.cross.find(ids=>ids.includes(x.code)),n=extras?.meta[x.code]?.n
+ if(g.length<2&&!cross&&!(n>1))return ''
+ return `<div class="siblings">${n>1?'<span>已归集 '+n+' 条出处</span>':''}${g.length>1?'<span>同组作品</span>'+g.map(y=>y.code===x.code?'<b>'+y.code+'</b>':'<button data-a="rWork" data-k="'+y.code+'" title="'+safe(y.title)+'">'+y.code+' · '+safe(y.type)+'</button>').join(''):''}
+ ${shared?'<small>三篇共用一张照片，正文各有不同。</small>':''}${cross?'<small>跨平台署名待核对 · '+cross.join(' / ')+'</small>':''}</div>`
+}
+function suggestView(){
+ const meta=reviewData.groupReview
+ if(!meta)return '<p>暂未加载归并记录，请刷新后重试。</p>'
+ const list=catalog(),batch=new Map(),fixed=awards(),submitted=teamBallots()
+ const order=(x,y)=>(y.avg??-1)-(x.avg??-1)||(gradeAI(y.code)??-1)-(gradeAI(x.code)??-1)||x.code.localeCompare(y.code)
+ for(const x of list){
+  const g=group(x)
+  if(!batch.has(g))batch.set(g,[])
+  batch.get(g).push({...x,avg:average(x.code)})
+ }
+ const dedup=x=>{
+  const hits=meta.cross.find(set=>set.some(k=>batch.get(group(x)).some(y=>y.code===k)))
+  return hits?'check-'+hits[0]:group(x)
+ }
+ const used=new Set(),names=new Set(),take=x=>{used.add(dedup(x));names.add(normalized(titleName(x)))}
+ for(const set of fixed)for(const x of set.items)take(x)
+ const options=[]
+ for(const [g,works] of batch){
+  works.sort(order)
+  const x=works.find(z=>approved(z)&&z.avg!=null)
+  if(!x)continue
+  const clue=works.map(z=>meta.meta[z.code].clue).find(Boolean)
+  const side=state.owners[g]||clue?.[0]||(works.some(z=>z.hint==='有持有线索')?'yes':works.some(z=>z.hint==='倾向未拥有')?'no':'')
+  if(!side)continue
+  const reason=state.owners[g]?(side==='yes'?'已核持有':'已核未持有'):clue?.[1]||(side==='yes'?'有持有线索，待核实':'倾向未持有，待核实')
+  options.push({...x,side,reason})
+ }
+ options.sort(order)
+ const available=(side)=>options.filter(x=>x.side===side&&!used.has(dedup(x))&&!names.has(normalized(titleName(x))))
+ function one(x){
+  const g=batch.get(group(x)),other=g.filter(z=>z.code!==x.code).map(z=>z.code)
+  return `<button class="candidate" data-a="decide" data-k="${x.code}">
+  ${alt(x)}<span><small>${x.code} · ${safe(titleName(x))}</small><b>${safe(x.title)}</b>
+  <small>${safe(x.reason||'本机已拟选')}${other.length?'　同组 '+other.join(' / '):''}</small></span><strong>${num(x.avg)}<small>AI ${num(gradeAI(x.code))}</small></strong></button>`
+ }
+ const proposed=fixed.map(({label,max,owner,items})=>{
+  const chosen=items.slice()
+  while(chosen.length<max){
+   const x=available(owner)[0]
+   if(!x)break
+   take(x);chosen.push(x)
+  }
+  return `<section class="recGroup"><h3>${label} <small>${chosen.length} / ${max}</small></h3>${chosen.map(one).join('')}${chosen.length<max?'<p>还有 '+(max-chosen.length)+' 个名额待核。</p>':''}</section>`
+ }).join('')
+ const backup=['no','yes'].map(side=>{
+  const alts=[]
+  while(alts.length<3){const x=available(side)[0];if(!x)break;take(x);alts.push(x)}
+  return alts.length?'<h3>'+(side==='no'?'糯宝备选':'外套与眼睛备选')+'</h3>'+alts.map(one).join(''):''
+ }).join('')
+ const groups=[...batch.values()].sort((a,b)=>order(a[0],b[0])).map(g=>{
+  const first=g[0],pic=g.find(y=>y.photos.length)||first,shared=meta.samePhoto.find(ids=>ids.includes(first.code))
+  return `<details class="mergeGroup"><summary>${alt(pic)}<span>${safe(titleName(first))}<small>${g.map(y=>y.code).join(' · ')}</small></span><b>${g.length} 件</b></summary>
+  ${shared?'<p>三篇共用同一张照片，正文分别保留。</p>':''}
+  ${g.map(y=>`<div><button data-a="rWork" data-k="${y.code}">${y.code}　${safe(y.title)} · ${num(y.avg)} 分</button><small>${meta.meta[y.code].n} 条出处${!approved(y)?' · 参评待核':''}</small></div>`).join('')}</details>`
+ }).join('')
+ return `<div class="rankbar"><b>分奖参考</b><small>${submitted.length} 位评委已提交　${safe(teamWhen())}</small>${teamOffline?'':'<button data-a="teamRefresh">刷新</button>'}</div>
+ ${submitted.length?`<p>每个署名组取已过核作品中人工均分最高的一件，同分参考 AI 分。先保留已拟选名额，再为糯宝、外套、眼睛依次推荐。持有线索仅供初筛，点击作品核实后再提名。</p>
+ <p class="fine">${meta.cross.map(ids=>ids.join(' / ')).join('，')} 的跨平台署名待核，暂共用一个推荐位。</p>
+ ${proposed}<details class="recReserve"><summary>查看备选</summary>${backup}</details>`:'<p>仅使用已提交的评委评分。同步完成后将显示推荐。</p>'}
+ <details class="recReserve"><summary>归并明细 · ${batch.size} 个署名组 / ${list.length} 件</summary><p>最初归档 86 条出处，补齐原帖和视频后共 90 个不同链接。20 件有多条来源。同作合并，补图和视频随原稿保留。跨作品共用的链接在合计中只计一次。</p>${groups}</details>`
+}
+
 function shortList(){
  const items=awards(),n=Object.keys(state.awards).length
- return `<div class="summary"><h2>拟奖名单 <small>内部草稿 · ${n} / 16</small></h2>
- <p>三期共用名额。按官帖，糯宝送给尚未拥有的朋友，外套和眼睛送给已持有的朋友。草稿默认每组一奖，请先核对跨平台署名。</p>
+ return `<div class="summary"><h2>圣诞分奖 <small>三期共 16 名</small></h2>
+ <p>选读页展示 5 件作品。全部 62 件按同一套规则评选，含 4 件需先核实参评条件。</p>
+ <div class="slots">${items.map(({label,max,owner,items})=>`<div><b>${label}</b><strong>${max} 名<span>已拟选 ${items.length}</span></strong><small>${owner==='no'?'尚未拥有糯宝':'已有糯宝'}</small></div>`).join('')}</div>
+ <p class="fine">官帖　<a target="_blank" rel="noopener noreferrer" href="https://community.pophie.com/t/786/1">故事 ↗</a>　<a target="_blank" rel="noopener noreferrer" href="https://community.pophie.com/t/798/1">穿搭 ↗</a>　<a target="_blank" rel="noopener noreferrer" href="https://community.pophie.com/t/807/1">来信 ↗</a></p>
+ <div id="suggestArea">${suggestView()}</div>
+ <h3>本机拟奖名单 <small>${n} / 16</small></h3>
+ <p>每个署名组只提名一次。上方参考不会自动写入名单。</p>
  <div class="rankbar"><button data-a="rank">从排名中选人</button><button data-a="list">导出拟奖表</button><button class="primary" data-a="preview" ${n!==16?'disabled':''}>预览公布稿</button></div>
  ${items.map(({label,max,items})=>`<section class="prize"><h3>${label} <small>${items.length} / ${max}</small></h3>
  ${items.map(x=>`<div><button data-a="decide" data-k="${x.code}">${x.code}　${safe(titleName(x))} · ${num(x.avg)} 分</button><button data-a="unaward" data-k="${x.code}">移除</button></div>`).join('')||'<p>暂未拟选</p>'}</section>`).join('')}
@@ -3329,7 +3458,7 @@ const winterPicks=(()=>{
    function present(){
      const shareBtn=q('.share')
      shareBtn.hidden=false;shareBtn.onclick=share;shareBtn.title='复制内部只读链接';shareBtn.setAttribute('aria-label',shareBtn.title)
-     host.innerHTML='<div class="picksTop"><div><div class="picksKicker">'+icon('tree')+' CHRISTMAS WITH POPHIE　/　2026</div><h1>圣诞投稿选读</h1><p>从 '+fullSet.length+' 件投稿中选出 5 件　·　内部预览，尚未定奖</p></div><button type="button" data-copy-picks class="picksCopy">'+icon('copy')+' 复制只读链接</button></div>'+
+     host.innerHTML='<div class="picksTop"><div><div class="picksKicker">'+icon('tree')+' CHRISTMAS WITH POPHIE　/　2026</div><h1>圣诞投稿选读</h1><p>从 '+fullSet.length+' 件投稿中选读 5 件　·　三期共 16 个获奖名额，尚未定奖</p></div><button type="button" data-copy-picks class="picksCopy">'+icon('copy')+' 复制只读链接</button></div>'+
        '<div class="picksNav" role="group" aria-label="跳转到作品">'+rows.map((x,i)=>'<button data-hop="'+i+'"><img alt="" src="'+x.photos[0]+'"><span><small>'+n(i)+'　'+esc(x.kind)+'</small><b>'+esc(x.short)+'</b></span></button>').join('')+'</div>'+
        rows.map(article).join('')+
        '<div class="picksEnd"><a href="'+base+'">← 圣诞陪伴</a><button type="button" data-top>回到顶部 ↑</button></div>'
