@@ -296,13 +296,68 @@ dialog>img.native{max-height:none;max-width:none;cursor:zoom-out}
 @media(max-width:520px){.winterMovie.featureFilm .movieStart img{height:39svh}.winterMovie.featureFilm .movieStart>span{padding:8px 12px;font-size:12px;gap:8px}}
 
 
-.winterAccess{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 14px;background:#f5f8f4;border:1px solid #dce7dd;border-radius:16px;padding:18px 20px;margin:16px 0 12px}
-.winterAccess .winterIntro b{font-size:18px;color:#183f37}.winterAccess .winterIntro small{color:#536860}
-.winterAccess details{grid-column:1/-1;font-size:12px;color:#56695f}.winterAccess summary{cursor:pointer}
-.winterActions{display:flex;flex-flow:row wrap;gap:6px}.winterAccess button,.winterScore{display:inline-flex;align-items:center;justify-content:center;gap:6px;line-height:1.5;border-radius:10px;background:white;border:1px solid #d7e0d9;font-size:13px;color:#174b40;padding:8px 12px;font-weight:600;cursor:pointer}
-.winterAccess button[data-winter=login],.festLinks .winterScore,.flags .winterScore{background:#134e40;color:white;border:1px solid #134e40}.winterAccess button:hover,.winterScore:hover{filter:brightness(.92)}
+/* The page container excludes the directory rail, including at browser zoom. */
+.winterAccess{--fir:#164d40;--hair:#dfe8e4;background:linear-gradient(105deg,#f6faf8,#fff 85%);border:1px solid var(--hair);border-radius:16px;margin:16px 0 12px;padding:19px 22px 10px;color:#294a41;line-height:1.5}
+.winterHead{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px 18px}
+.winterHead h2{color:#143f35;font-size:19px;letter-spacing:0;white-space:nowrap;gap:8px}
+.winterHead h2 svg{color:#a67632;width:21px;height:21px}
+.winterCounts,.winterPrizes{display:flex;flex-wrap:wrap;align-items:center;color:#50655f;font-size:13px;gap:4px 18px}
+.winterCounts{border-left:1px solid #d6e0db;padding-left:18px}
+.winterCounts strong{color:#193f36;font-size:16px;font-weight:650;font-variant-numeric:tabular-nums}
+.winterPrizes{grid-column:1/3;gap:4px 0}
+.winterPrizes span,.winterCounts span{white-space:nowrap}
+.winterPrizes span+span::before{content:"";display:inline-block;width:3px;height:3px;border-radius:50%;background:#90a49c;vertical-align:middle;margin:0 10px 2px}
+.winterAccess .winterNote{font-size:13px;margin:8px 0 0;color:#685630}
+.winterScore,.winterAccess button,.winterActions a{display:inline-flex;align-items:center;justify-content:center;gap:6px;line-height:1.5;border-radius:9px;font-size:13px;color:var(--fir,#174b40);padding:8px 12px;font-weight:600;white-space:nowrap}
+.winterAccess [data-winter=login],.festLinks .winterScore,.flags .winterScore{background:#134e40;color:white;border:1px solid #134e40}
+.winterHead [data-winter=login]{grid-column:3;grid-row:1/3;font-size:14px;min-height:44px;padding-inline:18px;gap:10px}
+.winterHead [data-winter=login]:hover,.winterScore:hover{background:#093b30;color:white}
+.winterBar{display:grid;align-items:start;border-top:1px solid var(--hair);margin-top:15px;padding-top:8px}
+.winterActions,.winterBar details{grid-area:1/1}
+.winterActions{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-self:start;z-index:1;max-width:calc(100% - 118px);margin-left:-10px}
+.winterActions :is(a,button){border:1px solid transparent;background:transparent;padding:8px 10px;min-height:40px}
+.winterActions a.pickEntry{color:#88333d}
+.winterActions button:hover{background:#e7f2ed;color:#0b4536}
+.winterBar details{font-size:13px;color:#485f57}
+.winterBar summary{width:fit-content;min-height:40px;margin-left:auto;color:#536861}
+.winterExtra{padding:10px 0 5px;border-top:1px solid var(--hair)}
+.winterExtra p{padding:3px 0}
+.winterExtra button{margin:8px 6px 0 0}
 .festLinks .winterScore{border-color:#ecdfc9}.festLinks{flex-wrap:wrap}.flags .winterScore{padding:6px 10px}.winterAccess svg,.winterScore svg{width:16px;height:16px}
-@media(max-width:900px){.winterAccess{grid-template-columns:1fr;padding:14px}.winterAccess .winterIntro b,.winterAccess .winterIntro span{display:block}.winterAccess button,.festLinks .winterScore{font-size:12px;padding:8px 10px}}
+@media(max-width:900px){.festLinks .winterScore{font-size:12px;padding:8px 10px}}
+@container page (min-width:521px) and (max-width:650px){
+ .winterAccess{padding-inline:15px}
+ .winterHead{column-gap:12px}
+ .winterHead h2{font-size:17px}
+ .winterHead [data-winter=login]{padding-inline:10px;font-size:13px;gap:6px}
+ .winterCounts{padding-left:12px;gap:4px 12px}
+ .winterActions{gap:4px;margin-left:-6px;max-width:calc(100% - 102px)}
+ .winterActions :is(a,button){padding-inline:6px;gap:5px}
+}
+@container page (max-width:520px){
+ .winterAccess{padding:15px 15px 6px}
+ .winterHead{grid-template-columns:1fr auto;gap:9px 6px}
+ .winterHead h2{font-size:17px}
+ .winterHead [data-winter=login]{grid-area:1/2;font-size:13px;padding:8px 12px;gap:6px}
+ .winterCounts,.winterPrizes{grid-column:1/-1}
+ .winterCounts{border:0;padding:0;gap:4px 18px}
+ .winterPrizes{font-size:12px}
+ .winterPrizes span+span::before{margin-inline:7px}
+ .winterBar{margin-top:12px;padding-top:12px}
+ .winterActions,.winterBar details{grid-area:auto}
+ .winterActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;max-width:none;gap:8px;margin:0}
+ .winterActions :is(a,button){background:white;border-color:var(--hair);min-height:44px;padding:8px 4px}
+ .winterActions :last-child:nth-child(odd){grid-column:1/-1}
+ .winterBar summary{margin:2px auto 0;font-size:12px}
+}
+@container page (max-width:350px){
+ .winterAccess{padding:12px 10px 4px}
+ .winterHead h2{gap:5px;font-size:16px}
+ .winterCounts{font-size:12px;gap:4px 12px}
+ .winterCounts strong{font-size:15px}
+ .winterPrizes{justify-content:space-between;gap:3px}
+ .winterPrizes span+span::before{display:none}
+}
 
 .navtag{font-size:11px;color:#738480;font-weight:550;margin:17px 10px 6px;letter-spacing:1.1px;text-transform:uppercase}
 .navline a{padding:8px 0}.navline .quiet{padding:5px}.navline a span{font-size:13.5px}
@@ -802,8 +857,6 @@ aside input::placeholder,.resultTools input::placeholder{color:#75849a}
 @container page (max-width:655px){.seePosters{bottom:auto;right:11px;top:calc(49cqw - 49px);padding:7px 10px}}
 @container page (max-width:340px){.festLine{font-size:10.5px;letter-spacing:-.02em;gap:6px}.livePill{flex:none;padding:4px 8px;font-size:11px}.featureCopy{padding-inline:14px}}
 /* Christmas reading view */
-.winterActions a.pickEntry{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:10px;border:1px solid #e8d4cd;padding:8px 12px;color:#8a3039;font-weight:650;font-size:13px;background:#fffaf6;line-height:1.5}
-.winterAccess .winterActions{max-width:620px}
 a.pickEntry:hover{background:#ffefeb;color:#72212e}
 .picksPage{--wine:#873139;--forest:#163f38;--linePick:#e4e6df;max-width:1080px;margin:0 auto;color:#263936}
 .picksPage [hidden]{display:none!important}
@@ -1324,11 +1377,26 @@ async function reviewAsset(label){
  try{return await task}catch(e){assetPromises.delete(label);throw e}
 }
 function reportStrip(){
- const ok=!!reviewData
- return `<section class="holidayUpdate winterAccess"><div class="winterIntro"><b>圣诞评选 · 62 件投稿，34 个署名组</b><span>三期合计 16 名　·　糯宝 1 台　·　圣诞外套 5 件　·　圣诞眼睛全系列 10 份</span>
- <small>${ok?Object.values(reviewData.rows).filter(x=>x.photos?.length).length+' 件有图，含 '+Object.values(reviewData.rows).reduce((n,x)=>n+(x.photos?.length||0),0)+' 张配图及视频封面。另有 '+Object.values(reviewData.rows).reduce((n,x)=>n+(x.movieIds?.length||(x.clip?1:0)),0)+' 段视频可直接播放，'+Object.values(reviewData.rows).filter(x=>x.outsideClip).length+' 件需到原站观看。':reviewState==='loading'?'正在载入投稿配图…':reviewState==='error'?'未能加载图册，请检查网络或使用完整内部链接。':'投稿配图仅向团队开放。首次使用请打开内部链接。'}</small></div>
- <div class="winterActions"><a class="pickEntry" href="${winterPicks.route}">${icon("book")} 选读 5 件</a>${ok&&reviewData.critic?'<button data-winter="ai">AI 初评 · 62 件</button>':''}<button data-winter="login">${icon('trophy')}${ok?'进入评分':'看图与评分'}</button>${ok?'<button data-winter="team">评分看板</button><button data-winter="awards">分奖建议 · 16 名</button>':'<button data-winter="team">评分看板</button><button data-winter="help">打开内部图册</button>'}</div>
- <details><summary>收录口径与评选工具</summary><p>12 月 18 日按北京时间核对。社区截至 10:48，Discord 10:57，YouTube 11:17，其他渠道 11:18 前。归档时共 86 条出处。12 月 21 日补核后共 90 个不同链接，合并为 62 件，含 4 件待核。另有 1 件迟交、3 件早期视频单列。所有人都可参评，持有情况只用于分奖。</p>${ok?'<button data-judging>旧版初审表</button> <button data-teamlock>退出并忘记此设备</button>':''}</details></section>`
+ const ok=!!reviewData,rows=ok?Object.values(reviewData.rows):[]
+ const status=reviewState==='loading'?'正在载入投稿配图…':reviewState==='error'?'未能加载图册，请检查网络或使用完整内部链接。':'投稿配图仅向团队开放，首次使用请打开内部链接。'
+ const media=ok?`<p>${rows.filter(x=>x.photos?.length).length} 件有图，共 ${rows.reduce((n,x)=>n+(x.photos?.length||0),0)} 张配图及视频封面。${rows.reduce((n,x)=>n+(x.movieIds?.length||(x.clip?1:0)),0)} 段视频可直接播放，${rows.filter(x=>x.outsideClip).length} 件需到原站观看。</p>`:''
+ return `<section class="holidayUpdate winterAccess" aria-label="圣诞评选">
+ <div class="winterHead">
+   <h2>${icon('trophy')}圣诞评选</h2>
+   <div class="winterCounts"><span><strong>${fullSet.length}</strong> 件投稿</span><span><strong>34</strong> 个署名组</span><span><strong>16</strong> 个名额</span></div>
+   <button type="button" data-winter="login">${ok?'进入评分':'看图与评分'} ${icon('arrow')}</button>
+   <div class="winterPrizes" aria-label="三期奖品合计"><span>糯宝 1 台</span><span>圣诞外套 5 件</span><span>圣诞眼睛全系列 10 份</span></div>
+ </div>
+ ${ok?'':'<p class="winterNote" role="status">'+status+'</p>'}
+ <div class="winterBar">
+   <div class="winterActions">
+     <a class="pickEntry" href="${winterPicks.route}">${icon('book')} 选读 5 件</a>
+     ${ok&&reviewData.critic?'<button data-winter="ai">'+icon('spark')+' AI 初评</button>':''}
+     <button data-winter="team">${icon('chart')} 评分看板</button>
+     ${ok?'<button data-winter="awards">'+icon('gift')+' 分奖建议</button>':'<button data-winter="help">'+icon('lock')+' 内部图册</button>'}
+   </div>
+   <details><summary>收录与工具</summary><div class="winterExtra">${media}<p>12 月 18 日按北京时间核对。社区截至 10:48，Discord 10:57，YouTube 11:17，其他渠道 11:18 前。归档时共 86 条出处。12 月 21 日补核后共 90 个不同链接，合并为 62 件，含 4 件待核。另有 1 件迟交、3 件早期视频单列。所有人都可参评，持有情况只用于分奖。</p>${ok?'<button data-judging>旧版初审表</button> <button data-teamlock>退出并忘记此设备</button>':''}</div></details>
+ </div></section>`
 }
 function refreshWinter(){
  if(active===cats[0]){
