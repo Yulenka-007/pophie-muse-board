@@ -1390,7 +1390,7 @@ function reportStrip(){
  ${ok?'':'<p class="winterNote" role="status">'+status+'</p>'}
  <div class="winterBar">
    <div class="winterActions">
-     <a class="pickEntry" href="${winterPicks.route}">${icon('book')} 选读 5 件</a>
+     <a class="pickEntry" href="./christmas-selection.html">${icon('book')} 读 16 件作品</a>
      ${ok&&reviewData.critic?'<button data-winter="ai">'+icon('spark')+' AI 初评</button>':''}
      <button data-winter="team">${icon('chart')} 评分看板</button>
      ${ok?'<button data-winter="awards">'+icon('gift')+' 分奖建议</button>':'<button data-winter="help">'+icon('lock')+' 内部图册</button>'}
@@ -3431,7 +3431,7 @@ function suggestView(){
   <button data-a="awardJump" data-k="awardDraft" aria-controls="awardDraft">拟奖草稿 <b>${manual}</b></button>
  </div>
  <section id="awardChosen">
-  <div class="listCaption"><span>点作品展开 · 各奖项内按人工均分 ↓</span><button data-a="foldPrizes"></button></div>
+  <div class="listCaption"><span><a href="./christmas-selection.html" style="color:#165646;text-decoration:underline;text-underline-offset:3px;font-weight:650">连读 16 件作品 ↗</a> · 人工均分 ↓</span><button data-a="foldPrizes"></button></div>
   ${proposed}
   <button class="nextResults" data-a="awardJump" data-k="awardOthers">查看未入选排名 · ${rest.length} 件 →</button>
  </section>
@@ -3913,7 +3913,7 @@ const manageReport=()=>sourceMode?'<small>内审版</small>':`${reports?.asOf&&r
 function archiveMenu(){
  const term=q('#find').value.trim().toLowerCase(),match=s=>s.toLowerCase().includes(term)
  const main=statPages.filter(([k,n])=>match(n+k+'数据进展')).map(([k,n,i])=>line('#'+k,n,i,k==='weekly'?weeks().length:k==='daily'?logs().length:'')).join('')
- const pinned=[cats[0],hall,stories],pin=pinned.filter(c=>match(c.name+c.id+(c===cats[0]?' christmas 故事 穿搭 ootd 来信 圣诞投稿选读 精选':''))).map(c=>line(to(c),c.name,types[cats.indexOf(c)],c===hall?'9 组':c===stories?'25 组':cats[0].records.length+' 条')+(c===cats[0]?'<div class="sub">'+line(winterPicks.route,'圣诞投稿选读','book','5 件')+'</div>':'')).join('')
+ const pinned=[cats[0],hall,stories],pin=pinned.filter(c=>match(c.name+c.id+(c===cats[0]?' christmas 故事 穿搭 ootd 来信 圣诞投稿选读 精选':''))).map(c=>line(to(c),c.name,types[cats.indexOf(c)],c===hall?'9 组':c===stories?'25 组':cats[0].records.length+' 条')+(c===cats[0]?'<div class="sub">'+line('./christmas-selection.html','建议入选作品','book','16 件')+line(winterPicks.route,'早期选读','book','5 件')+'</div>':'')).join('')
  const navGroup=(n,id,label,iconName,data)=>{
   const l=data.filter(x=>match(x[1]+x[0]+label))
   if(!l.length&&!match(label))return ''
@@ -3950,7 +3950,7 @@ function dashboard(){
  ${heading('trend',range(rangeData().at(-7).date,rangeData().at(-1).date),statsHash,'查看数据')}${overviewNumbers()}
  <div class="overviewSplit homeSplit"><div>${heading('news','最近报告',wh,'全部周报')}<div class="slab reportroll">${[top,latest,weeks()[1]].map((r,i)=>r?`<a href="${i===0?dh:wh}/${endKey(r)}"><span class="calendarDot">${md(r.end)}</span><span><small>${i?(r.reportKind==='catchup'?'周报补录':'周报'):r.title.split(' · ')[0]}</small><b>${esc(r.title.split(' · ').at(-1))}</b></span>${icon('next')}</a>`:'').join('')}</div></div>
  <div>${heading('trophy','阶段成绩',rh,'查看进展')}<div class="slab reportroll">${[['jpstories','日本用户故事','3 篇故事 · 8 个渠道 · 33 条发布'],['design','圣诞毛绒创意','53 款设计 · 120 次评论选择'],['kickstarter','Kickstarter','1,100 位支持者 · 达成 3,480%']].map(([k,t,b],i)=>`<a href="#results/${k}"><i class="smallMark">${chapterArt(k)}</i><span><b>${t}</b><small>${b}</small></span>${icon('next')}</a>`).join('')}</div></div></div>
- <div class="overviewSplit"><div>${heading('trophy','圣诞初评',winterPicks.route,'看 5 件精选')}<div class="slab">${minis()}</div></div><div>${heading('layers','产品更新',up,'全部 '+relData.length)}<div class="slab recent">${recent.map(o=>miniRelease(o)).join('')}</div></div></div>`
+ <div class="overviewSplit"><div>${heading('trophy','圣诞初评','./christmas-selection.html','读 16 件作品')}<div class="slab">${minis()}</div></div><div>${heading('layers','产品更新',up,'全部 '+relData.length)}<div class="slab recent">${recent.map(o=>miniRelease(o)).join('')}</div></div></div>`
 }
 function galleryIndex(){
  const chunks=resultGroups
@@ -4196,7 +4196,7 @@ function focusCampaign(s){
    <div class="festLine"><span class="livePill ${state.stillOpen?'now':''}">${state.tag}</span>${state.note}</div>
    <h2>圣诞陪伴<span class="goldStar" aria-hidden="true">✦</span></h2>
    <div class="festFacts">${[stat[0],stat[1],stat[4]].map(f=>`<span><b>${fmt(f.value)}</b>${esc(f.label)}</span>`).join('')}</div>
-   <div class="festLinks"><a class="pickEntry" href="${winterPicks.route}">${icon("book")} 投稿选读</a><button class="winterScore" data-winter="login">${icon("trophy")} 圣诞评分</button><a class="stage festButton" data-index-id="${s.id}" href="${archiveURL(s.id)}">查看进展 ${icon('arrow')}</a><a href="${base}">投稿明细 ${icon('next')}</a></div>
+   <div class="festLinks"><a class="pickEntry" href="./christmas-selection.html">${icon("book")} 入选作品 16</a><button class="winterScore" data-winter="login">${icon("trophy")} 圣诞评分</button><a class="stage festButton" data-index-id="${s.id}" href="${archiveURL(s.id)}">查看进展 ${icon('arrow')}</a><a href="${base}">投稿明细 ${icon('next')}</a></div>
   </div>
   <div class="festIssues" aria-label="三期投稿，点击筛选"><span>${chapters.map((t,i)=>`<a href="${issue(i)}" aria-label="${t}，查看 ${count(i)} 条收录"><em class="issueCrop"><img src="${issueImg(i)}" alt=""></em>${viewLabel(t)} <b>${count(i)}</b></a>`).join('')}</span></div>
  </section>${photoShelf(ct(s.id))}`
