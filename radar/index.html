@@ -1942,10 +1942,17 @@ function teamPaint(changed=false){
  }else if(page==='work'){
    if($('#teamAtWork'))$('#teamAtWork').innerHTML=teamAtWork()
  }else if(page==='awards'&&$('#suggestArea')){
-   const el=$('#suggestArea'),pos=$('.summary').scrollTop,opened=$$('#suggestArea details').map(d=>d.open)
+   const el=$('#suggestArea'),stamp=el.querySelector('.awardSync small')
+   if(!changed&&stamp){
+    stamp.textContent=teamBallots().length+' 位评委已提交　'+teamWhen()
+    return
+   }
+   const pos=$('.summary').scrollTop,opened=new Set($$('.mergeGroup[open]').map(d=>d.querySelector('button')?.dataset.k)),reserve=$('.recReserve')?.open
    el.innerHTML=suggestView()
-   $$('#suggestArea details').forEach((d,i)=>{d.open=!!opened[i]})
-   $('.summary').scrollTop=pos;markAwardSection()
+   if(reserve&&$('.recReserve'))$('.recReserve').open=true
+   for(const d of $$('.mergeGroup'))d.open=opened.has(d.querySelector('button')?.dataset.k)
+   paintAwardSection()
+   $('.summary').scrollTop=pos
  }else if(page==='rank'&&changed){
    const list=$('.summary'),pos=list?.scrollTop||0,opened=$$('.ranking details[open]').map(el=>el.closest('article').querySelector('button').dataset.k)
    render()
@@ -2093,7 +2100,7 @@ function teamTableRows(m){
    ${who?`<td class="teamOwn"><span>我的评分</span><b>${safe(localMark)}</b>${sub?`<small>${changed?'草稿 · ':''}${sub}</small>`:''}</td>`:''}
    <td class="teamRef"><span>AI 初评</span><b>${num(w.ai)}</b></td>
    ${peers.map(b=>`<td class="teamPeer"><span>${safe(b.name)}</span><b>${num(points(b.rows[k]))}</b></td>`).join('')}
-   <td class="teamToggle"><button data-a="teamTableDetail" data-k="${k}" aria-controls="teamParts-${k}" aria-expanded="${isOpen}" aria-label="${k} 评分明细">分项 <svg aria-hidden="true" viewBox="0 0 16 16"><path d="m3 6 5 5 5-5" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></button></td>
+   <td class="teamToggle"><button data-a="teamTableDetail" data-k="${k}" aria-controls="teamParts-${k}" aria-expanded="${isOpen}" aria-label="${k} 作品和评分明细"><span>${isOpen?'收起':'展开'}</span> <svg aria-hidden="true" viewBox="0 0 16 16"><path d="m3 6 5 5 5-5" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></button></td>
   </tr>
   <tr class="teamPartsRow" id="teamParts-${k}" ${isOpen?'':'hidden'}><td colspan="${4+Number(!!who)+peers.length}">${isOpen?teamTableParts(w,m):''}</td></tr>`
  }).join('')
@@ -2114,6 +2121,8 @@ function teamTableParts(w,m){
   <tbody>${prior?line('我 · 已提交',prior,'teamOwn'):''}${draft?line('我 · 草稿',local,'teamDraft'):''}
   ${m.peers.map(b=>line(b.name,b.rows[k])).join('')}${line('AI 初评',ai,'teamRef')}</tbody></table>
   ${ai?.note?`<p><b>AI 评语</b>　${safe(ai.note)}</p>`:''}
+  ${resultStory(x)}
+  ${page==='team'?`<button data-a="teamTableFold" class="foldBack" data-k="${k}">收起这件作品 ↑</button>`:''}
  </div>`
 }
 function teamTableUpdate(reset=false){
@@ -2136,6 +2145,15 @@ function teamAction(a,k,b){
   $('#teamTableSearch').value=$('#teamTableType').value=''
   teamTableUpdate(true);$('#teamTableSearch').focus()
  }
+ if(a==='teamTableFold'){
+  const toggle=$('.teamToggle button[data-k="'+k+'"]')
+  if(toggle){
+   teamAction('teamTableDetail',k,toggle)
+   toggle.closest('tr').scrollIntoView({block:'center',inline:'nearest'})
+   toggle.focus({preventScroll:true})
+  }
+  return
+ }
  if(a==='teamTableDetail'){
   const row=$('#teamParts-'+k)
   if(!row)return
@@ -2145,12 +2163,16 @@ function teamAction(a,k,b){
    if(!w)return
    row.firstElementChild.innerHTML=teamTableParts(w,m)
    teamTableState.expanded.add(k)
-  }else teamTableState.expanded.delete(k)
+  }else{
+   teamTableState.expanded.delete(k)
+   row.firstElementChild.replaceChildren()
+  }
+  b.querySelector('span').textContent=open?'收起':'展开'
   row.hidden=!open;b.setAttribute('aria-expanded',String(open))
   if(open){
    const panel=$('#teamTableScroll')
    panel.scrollLeft=0
-   if(row.getBoundingClientRect().bottom>panel.getBoundingClientRect().bottom){
+   if(row.getBoundingClientRect().bottom>Math.min(innerHeight,panel.getBoundingClientRect().bottom)){
     b.closest('tr').scrollIntoView({block:'start',inline:'nearest'})
    }
   }
@@ -2886,7 +2908,7 @@ function teamAction(a,k,b){
  #desk .candidate b{font-size:14px}
 }
 
-/* Continuous allocation and remaining-score list. Keep section jumps in reach. */
+/* Award lists and draft, one panel at a time. */
 #desk .summary.awardPage{padding-top:0}
 #desk .awardPage #suggestArea{display:contents}
 #desk .awardPage h2{padding-top:23px;display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap}
@@ -2899,13 +2921,8 @@ function teamAction(a,k,b){
 #desk #awardJumps button{display:flex;align-items:center;justify-content:center;gap:9px;min-height:44px;color:#41514c;background:white;border-color:#e1e6e1;font-weight:600;white-space:nowrap;font-size:14px}
 #desk #awardJumps b{font-size:13px;font-weight:650;background:#f1f3f0;color:#41514c;border-radius:6px;min-width:25px;padding:1px 5px}
 #desk #awardJumps button:hover{border-color:#6f9289}
-#desk #awardJumps [aria-current=location]{background:#134d40;border-color:#134d40;color:white}
-#desk #awardJumps [aria-current=location] b{color:#fff;background:#ffffff24}
-#desk .awardPage :is(#awardChosen,#awardOthers)>h3,#desk #awardDraft{font-size:20px;letter-spacing:0;color:#193e34}
-#desk .awardPage :is(#awardChosen,#awardOthers) > p{font-size:13px;margin:6px 0 13px}
-#desk #awardOthers,#desk #awardDraft{margin-top:32px}
-#desk .awardPage .draftBlock{min-height:calc(95dvh - 200px)}
-#desk .awardPage .recGroup h3{color:#283b33;font-size:16px;letter-spacing:0}
+#desk #awardJumps [aria-pressed=true]{background:#134d40;border-color:#134d40;color:white}
+#desk #awardJumps [aria-pressed=true] b{color:#fff;background:#ffffff24}
 #desk .moreWorks{border:1px solid var(--line);border-radius:15px;background:#fff;padding-inline:16px}
 #desk .moreHeader,#desk .alsoRank{display:grid;align-items:center;gap:12px;padding:12px 0;grid-template-columns:36px 49px minmax(0,1fr) 80px}
 #desk .moreHeader{font-size:12px;color:#56665f;font-weight:550}
@@ -2937,12 +2954,91 @@ function teamAction(a,k,b){
  #desk .candidate.alsoRank strong{font-size:18px}
  #desk .alsoRank small,#desk .rankName .rankReason{font-size:11.5px}
  #desk .alsoRank .rankName b{font-size:14px}
- #desk #awardOthers{margin-top:24px}
 }
 @media(max-width:370px){
  #desk .moreWorks{padding-inline:7px}
  #desk .moreHeader,#desk .candidate.alsoRank{column-gap:5px;grid-template-columns:22px 34px minmax(0,1fr) 60px}
  #desk .alsoRank :is(img,.letter){width:34px}
+}
+
+/* Inline reading in the results lists */
+#desk .awardPage{overflow-anchor:none}
+#desk .awardPage #awardJumps{margin-bottom:0}
+#desk .awardPage .listCaption{display:flex;align-items:center;justify-content:space-between;color:var(--dim);font-size:13px;min-height:39px;gap:6px}
+#desk .awardPage .listCaption button,#desk .awardPage .foldBack,#desk .nextResults{border:none;background:none;color:var(--green);font-weight:600}
+#desk .awardPage .listCaption button{flex:none;padding-inline:7px}
+#desk .awardPage .recGroup{padding-block:0;margin:7px 0 13px}
+#desk .awardPage .recGroup h3{margin:0}
+#desk .prizeToggle{background:none;border:0;color:var(--ink);font-weight:650;font-size:16px;display:flex;gap:12px;align-items:center;text-align:left;padding:13px 2px;width:100%;min-height:48px}
+#desk .prizeToggle span{flex:1}
+#desk .recGroup h3 .prizeToggle small{font-size:13px;margin:0;color:var(--green);background:#edf5f1;padding:2px 9px;border-radius:6px;font-weight:600}
+#desk .prizeToggle svg,#desk .rowToggle svg{color:var(--green);width:16px;height:16px}
+#desk .awardPage button[aria-expanded=true] svg{transform:rotate(180deg)}
+#desk .recGroup .candidate{grid-template-columns:49px minmax(0,1fr) 74px 62px}
+#desk .awardPage .candidate{padding:10px 2px;gap:12px}
+#desk .awardPage .candidate[aria-expanded=true]{background:#f5f9f6}
+#desk .awardPage .candidate .rankName small:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#desk .awardPage .candidate .rankName b{font-weight:610;line-height:1.45;margin:2px 0 0}
+#desk .awardPage .candidate[aria-expanded=true] .rankName small:first-child{white-space:normal}
+#desk .rowToggle{font-size:13px;color:var(--green);display:flex;align-items:center;justify-content:flex-end;gap:3px;white-space:nowrap}
+#desk .moreHeader,#desk .candidate.alsoRank{grid-template-columns:32px 49px minmax(0,1fr) 80px 62px}
+#desk .moreHeader span:last-child{grid-column:4}
+#desk .resultRead{padding:2px 0 8px;overflow-wrap:anywhere}
+#desk .resultInfo,#desk .resultSource{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;justify-content:space-between}
+#desk .resultInfo{padding:8px 2px 10px}
+#desk .resultInfo b{font-size:13px;color:#536862;font-weight:550}
+#desk .resultInfo button{color:var(--green);border-color:#c9ddd4;padding:6px 11px}
+#desk .resultRead .teamBreakdown{position:static;width:100%;background:var(--ivory);border-radius:12px;padding:16px 20px}
+#desk .resultRead .teamBreakdown p{font-size:14px;color:#3a4944}
+#desk .resultRead .teamBreakdown thead th{white-space:normal}
+#desk .resultStory{padding-top:12px;margin-top:12px;border-top:1px solid #dce5de}
+#desk .resultSource,#desk .resultLinks{font-size:13px;line-height:1.8;color:var(--dim)}
+#desk .resultLinks{display:flex;flex-wrap:wrap;gap:5px 15px}
+#desk .resultStory .resultGallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));gap:8px;margin:12px 0;align-items:center}
+#desk .resultGallery button{width:100%;padding:0;border:0;background:transparent;cursor:zoom-in}
+#desk .resultGallery img{display:block;width:100%;height:auto;max-height:min(34vh,300px);object-fit:contain;border-radius:9px}
+#desk .resultStory .submissionText details{margin:2px 0;padding:0;border-color:#dce5de}
+#desk .resultStory .submissionText details:first-child{border:0}
+#desk .resultStory .submissionText summary{padding:10px 0;font-size:14px;margin:0}
+#desk .resultStory .submissionText .translated{background:transparent;padding:0;font-size:15px;margin:0 0 10px;color:var(--ink);line-height:1.8}
+#desk .resultStory .submissionText .original{font-size:15px;margin-top:0}
+#desk .foldBack,#desk .nextResults{width:100%;margin-top:4px;min-height:42px}
+#desk .awardPage #awardDraft h3{margin-top:12px}
+#desk .teamToggle button{min-height:40px}
+@media(max-width:680px){
+ #desk .awardPage .listCaption{font-size:12px}
+ #desk .awardPage .recGroup{margin-top:3px}
+ #desk .awardPage .candidate{gap:7px;padding:10px 0}
+ #desk .recGroup .candidate{grid-template-columns:36px minmax(0,1fr) 56px 18px}
+ #desk .candidate :is(img,.letter){width:36px;height:44px;line-height:44px}
+ #desk .rowToggle span{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+ #desk .rowToggle svg{width:17px;height:17px}
+ #desk .prizeToggle{font-size:15px;padding-block:10px}
+ #desk .awardPage .candidate strong{font-size:18px}
+ #desk .moreHeader,#desk .candidate.alsoRank{grid-template-columns:22px 36px minmax(0,1fr) 59px 18px;gap:7px}
+ #desk .resultRead .teamBreakdown{padding:12px 10px}
+ #desk .resultInfo b{font-size:12px}
+ #desk .resultStory .resultGallery{grid-template-columns:repeat(auto-fit,minmax(min(120px,100%),1fr))}
+ #desk .resultStory .submissionText .translated{font-size:16px}
+}
+@media(max-width:370px){
+ #desk .moreHeader,#desk .candidate.alsoRank{grid-template-columns:19px 31px minmax(0,1fr) 57px 16px;gap:4px}
+ #desk .candidate.alsoRank :is(img,.letter){width:31px}
+ #desk .awardPage .listCaption{font-size:11.5px}
+}
+#desk .prizeNotes{margin:7px 0 0;padding:0;border:0}
+#desk .prizeNotes>summary{display:flex;align-items:center;gap:6px;list-style:none;min-height:42px;width:max-content}
+#desk .prizeNotes>summary::-webkit-details-marker{display:none}
+#desk .prizeNotes[open]>summary svg{transform:rotate(180deg)}
+#desk .prizeNotes[open] .slots{margin-top:4px}
+#desk .prizeNotes[open]+#suggestArea .awardSync{margin:5px 0 0;max-width:none;justify-content:flex-start}
+#desk .awardPage .awardSync{margin-bottom:3px}
+#desk .awardPage .teamBreakdown{scroll-margin-top:70px}
+@media(max-width:680px){
+ #desk .prizeNotes{margin-top:0}
+ #desk .awardPage .awardSync{margin:0 0 2px}
+ #desk .prizeNotes[open]+#suggestArea .awardSync{justify-content:space-between}
+ #desk .teamPartsRow .resultStory .submissionText .translated{font-size:16px}
 }
 .winterMovie{display:block;width:100%;min-width:0;flex-basis:100%;margin:12px 0}
 .winterMovie .movieBar{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;margin:6px 0}
@@ -2995,7 +3091,7 @@ function teamAction(a,k,b){
   ui.addEventListener('input',ev=>{const el=ev.target;if(el.id==='teamTableSearch')teamInput(el);if(el.id==='findAI'){aiQuery=el.value;$('#aiList').innerHTML=aiRows()}if(el.id==='findWork'){term=el.value;applyFilters()}if(el.id==='note'){edit().note=el.value;persist()}})
  }
  async function open(which='login',id=''){
-  awardReturn=null
+  awardReturn=null;awardSection='awardChosen';awardOpen='';foldedPrizes.clear()
   mount();target=which==='help'?'login':which
   if(!box.open){priorScroll=document.documentElement.style.overflow;document.documentElement.style.overflow='hidden';box.showModal()}
   explicit=id||'';if(id){code=id;filter=term=theme=''}
@@ -3108,12 +3204,12 @@ function teamAction(a,k,b){
   $('#lineup').innerHTML=lineup();$('#preview').innerHTML=article();$('#scores').innerHTML=panel();track();refreshFinish()
  }
  const srcLink=x=>`<a href="${safe(x.links[0][1])}" target="_blank" rel="noopener noreferrer">${x.linked?"查看独立原帖":"查看原帖"} ↗</a>`
- function fullBody(x){
+ function fullBody(x,compact=false){
   const purpose=x.tagsOnly?'话题标签':x.linked?'独立帖全文':x.transcribed?'来信全文 · 依原图转录':x.partText?'节选':''
   const text=`<div class="original" lang="${safe(x.lang||'und')}">${safe(x.original)}</div>`
   const caption=x.caption?`<div class="noteLabel">${safe(x.supplement)}</div><div class="original" lang="${safe(x.lang||'und')}">${safe(x.caption)}</div>`:''
   const zh=x.zh?`<details open class="zhBlock"><summary>${safe(x.mode||'中文译文')}</summary><div class="translated" lang="zh-CN">${safe(x.zh)}</div></details>`:'<p class="fine">该作品的译文未能载入。请重新打开评审页。</p>'
-  return `<div class="submissionText">${zh}<details open><summary>投稿原文${purpose?' · '+purpose:''}</summary>${text}${caption}</details></div>`
+  return `<div class="submissionText">${zh}<details ${compact&&x.zh?'':'open'}><summary>投稿原文${purpose?' · '+purpose:''}</summary>${text}${caption}</details></div>`
  }
 
  function article(){
@@ -3236,8 +3332,8 @@ function ranking(){
  return `<div class="summary"><h2>综合排名</h2><p>${teamOffline?'汇总本机已提交的评分。':'按团队已提交的人工评分排名。'}AI 单列参考。</p><p>${teamBallots().length} 位评委已提交。已有 ${list.length} 件完成评分，覆盖 ${new Set(list.map(group)).size} 个署名组。仅计完整打分，按评委均分排名，同分并列。</p>
  <div class="rankbar"><button data-a="team">评分看板</button><button data-a="ai">查看 AI 初评</button>${select('rankView','排名范围',[['all','全部已评'],['best','每组最高分 · 已过核'],['flag','仍待核对'],['yes','已持有 · 每组最高'],['no','未持有 · 每组最高']],view)}<button data-a="csv">导出评分 CSV</button><button data-a="import">合并评分</button></div>
  ${!data.length?'<div class="empty">这里还没有完成的评分。<button data-a="work">去评分 →</button></div>':data.map((x,i)=>`<article class="ranking"><button data-a="rWork" data-k="${x.code}"><strong>${data.findIndex(z=>value(z)===value(x))+1}</strong>${alt(x)}<span><small>${x.code} · ${safe(x.by)}　${!approved(x)?'待核对':safe(prizes.find(z=>z[0]===state.awards[x.code])?.[1]||'')}</small><b>${e(x.title)}</b></span><span class="avg">${num(value(x))}<small>${ballots(x.code).length} 人评</small></span></button>
- <details><summary>分项与拟奖</summary><small>主题 / 共鸣 / 细节 / 创意</small>${ballots(x.code).map(b=>`<div class="judgeLine"><b>${safe(b.name)} · ${points(b.rows[x.code])} 分${receipt(b)?' · 已提交':''}</b>　${b.rows[x.code].s.join(' / ')}　${e(b.rows[x.code].note)}</div>`).join('')}
- ${aiCompare(x)}<button data-a="decide" data-k="${x.code}">核对身份与拟奖</button> ${srcLink(x)}</details></article>`).join('')}</div>`
+ <details><summary>作品与评分明细</summary><small>主题 / 共鸣 / 细节 / 创意</small>${ballots(x.code).map(b=>`<div class="judgeLine"><b>${safe(b.name)} · ${points(b.rows[x.code])} 分${receipt(b)?' · 已提交':''}</b>　${b.rows[x.code].s.join(' / ')}　${e(b.rows[x.code].note)}</div>`).join('')}
+ ${aiCompare(x)}${resultStory(x)}<button data-a="decide" data-k="${x.code}">核对身份与拟奖</button></details></article>`).join('')}</div>`
 }
 function family(x){
  const all=catalog(),g=all.filter(y=>group(x)===group(y))
@@ -3277,12 +3373,10 @@ function suggestView(){
  const available=(side)=>options.filter(x=>x.side===side&&!used.has(dedup(x))&&!names.has(normalized(titleName(x))))
  function one(x){
   const g=batch.get(group(x)),other=g.filter(z=>z.code!==x.code).map(z=>z.code)
-  return `<button class="candidate" data-a="decide" data-k="${x.code}">
-  ${alt(x)}<span><small>${x.code} · ${safe(titleName(x))}</small><b>${safe(x.title)}</b>
-  <small>${safe(x.reason||'本机已拟选')}${other.length?'　同组 '+other.join(' / '):''}</small></span><strong aria-label="人工均分 ${num(x.avg)}，AI ${num(gradeAI(x.code))}">${num(x.avg)}<small>AI ${num(gradeAI(x.code))}</small></strong></button>`
+  return resultRow(x,(x.reason||'本机已拟选')+(other.length?'　同组 '+other.join(' / '):''))
  }
  const selected=new Map()
- const proposed=fixed.map(({label,max,owner,items})=>{
+ const proposed=fixed.map(({kind,label,max,owner,items})=>{
   const chosen=items.slice()
   while(chosen.length<max){
    const x=available(owner)[0]
@@ -3290,7 +3384,10 @@ function suggestView(){
    take(x);chosen.push(x)
   }
   for(const x of chosen)selected.set(x.code,x)
-  return `<section class="recGroup"><h3>${label} <small>${chosen.length} / ${max}</small></h3>${chosen.map(one).join('')}${chosen.length<max?'<p>还有 '+(max-chosen.length)+' 个名额待核。</p>':''}</section>`
+  return `<section class="recGroup" data-prize="${kind}">
+   <h3><button class="prizeToggle" data-a="foldPrizes" data-k="${kind}" aria-controls="rows-${kind}" aria-expanded="true"><span>${label}</span><small>${chosen.length} / ${max}</small>${downIcon}</button></h3>
+   <div class="prizeRows" id="rows-${kind}">${chosen.map(one).join('')}${chosen.length<max?'<p>还有 '+(max-chosen.length)+' 个名额待核。</p>':''}</div>
+  </section>`
  }).join('')
  // Only exact selected work IDs leave the list. The one-per-author rule is for allocating prizes.
  const rest=[...batch.values()].flat().filter(x=>!selected.has(x.code)).sort(order)
@@ -3313,12 +3410,7 @@ function suggestView(){
  let place=0
  const remaining=rest.map((x,i)=>{
   if(i===0||x.avg!==rest[i-1].avg)place=i+1
-  const ai=num(gradeAI(x.code))
-  return `<button class="candidate alsoRank" data-a="decide" data-k="${x.code}">
-   <span class="place" aria-label="未入选排名 ${x.avg==null?'暂无':place}">${x.avg==null?'—':place}</span>${alt(x)}
-   <span class="rankName"><small>${x.code} · ${safe(titleName(x))}</small><b>${safe(x.title)}</b>
-    <small class="rankReason${approved(x)?'':' pending'}">${safe(note(x))}</small></span>
-   <strong aria-label="人工均分 ${num(x.avg)}，AI ${ai}">${num(x.avg)}<small>AI ${ai}</small></strong></button>`
+  return resultRow(x,note(x),`<span class="place" aria-label="未入选排名 ${x.avg==null?'暂无':place}">${x.avg==null?'—':place}</span>`)
  }).join('')
  const groups=[...batch.values()].sort((a,b)=>order(a[0],b[0])).map(g=>{
   const first=g[0],pic=g.find(y=>y.photos.length)||first,shared=meta.samePhoto.find(ids=>ids.includes(first.code))
@@ -3333,19 +3425,18 @@ function suggestView(){
  const sync=`<div class="awardSync"><small role="status">${submitted.length} 位评委已提交　${safe(teamWhen())}</small>${teamOffline?'':'<button data-a="teamRefresh">刷新</button>'}</div>`
  if(!submitted.length)return sync+'<p>收到已提交的评委评分后，再显示建议名单和其余作品排名。</p>'+origin
  return `${sync}
- <div id="awardJumps" role="group" aria-label="跳转到名单">
-  <button data-a="awardJump" data-k="awardChosen">建议入选 <b>${count}</b></button>
-  <button data-a="awardJump" data-k="awardOthers">未入选 <b>${rest.length}</b></button>
-  <button data-a="awardJump" data-k="awardDraft">拟奖草稿 <b>${manual}</b></button>
+ <div id="awardJumps" role="group" aria-label="查看名单">
+  <button data-a="awardJump" data-k="awardChosen" aria-controls="awardChosen">建议入选 <b>${count}</b></button>
+  <button data-a="awardJump" data-k="awardOthers" aria-controls="awardOthers">未入选 <b>${rest.length}</b></button>
+  <button data-a="awardJump" data-k="awardDraft" aria-controls="awardDraft">拟奖草稿 <b>${manual}</b></button>
  </div>
  <section id="awardChosen">
-  <h3>建议入选 <small>${count} 件</small></h3>
-  <p>按奖项和持有情况推荐，每位作者优先选一件。按人工均分排序，同分参考 AI。</p>
+  <div class="listCaption"><span>点作品展开 · 各奖项内按人工均分 ↓</span><button data-a="foldPrizes"></button></div>
   ${proposed}
+  <button class="nextResults" data-a="awardJump" data-k="awardOthers">查看未入选排名 · ${rest.length} 件 →</button>
  </section>
  <section id="awardOthers">
-  <h3>未入选作品 <small>${rest.length} 件</small></h3>
-  <p>按人工均分从高到低排列，同分并列。点击作品可查看原稿。</p>
+  <div class="listCaption"><span>点作品展开 · 同分并列</span><span>AI 分仅供参考</span></div>
   <div class="moreWorks">
    <div class="moreHeader"><span>名次</span><span>作品与作者</span><span>人工均分 ↓</span></div>
    ${remaining||'<p>其余作品为空。</p>'}
@@ -3354,32 +3445,111 @@ function suggestView(){
  ${origin}`
 }
 
-let awardReturn=null,openRest=directAward&&new URLSearchParams(location.search).get('show')==='remaining'
-function jumpAwards(key){
- const target=$('#'+key),bar=$('#awardJumps'),wrap=$('.summary')
- if(!target||!bar||!wrap)return
- wrap.scrollTop+=target.getBoundingClientRect().top-wrap.getBoundingClientRect().top-bar.offsetHeight-10
- markAwardSection()
+// Keep UI state out of ballots. Re-use work IDs even if a new submission changes the order.
+let awardReturn=null,awardSection='awardChosen',awardOpen=''
+let openRest=directAward&&new URLSearchParams(location.search).get('show')==='remaining'
+const foldedPrizes=new Set()
+const downIcon='<svg aria-hidden="true" viewBox="0 0 16 16" fill="none"><path d="m3 6 5 5 5-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+function resultStory(x){
+ const photos=x.coverOnly?[]:x.photos.slice(0,x.stillCount??x.photos.length)
+ const gallery=photos.length?`<div class="resultGallery">${photos.map((src,i)=>`<button data-a="aiImage" data-i="${i}" data-k="${x.code}" aria-label="放大 ${x.code} 第 ${i+1} 张图片"><img src="${safe(src)}" alt="" loading="lazy"></button>`).join('')}</div>`:''
+ return `<div class="resultStory">
+  <div class="resultSource"><span>${safe(x.src)} · ${safe(x.type)}${x.date?' · '+safe(x.date):''}</span>${srcLink(x)}</div>
+  ${x.clip||x.outsideClip?winterClipMarkup(x.id,'ai'):''}${gallery}
+  ${fullBody(x,true)}
+  ${x.links.length>1?'<div class="resultLinks">'+x.links.slice(1).map(([n,url])=>`<a target="_blank" rel="noopener noreferrer" href="${safe(url)}">${safe(n)} ↗</a>`).join('')+'</div>':''}
+ </div>`
 }
-function markAwardSection(){
- const bar=$('#awardJumps'),wrap=$('.summary')
- if(!bar||!wrap)return
- if(openRest){openRest=false;jumpAwards('awardOthers');return}
- const edge=bar.getBoundingClientRect().bottom+16
- const current=$('#awardDraft').getBoundingClientRect().top<=edge||wrap.scrollHeight-wrap.scrollTop-wrap.clientHeight<2?'awardDraft':$('#awardOthers').getBoundingClientRect().top<=edge?'awardOthers':'awardChosen'
- for(const b of bar.children){
-  const value=b.dataset.k===current?'location':'false'
-  if(b.getAttribute('aria-current')!==value)b.setAttribute('aria-current',value)
+function resultRow(x,info,place=''){
+ const k=x.code,ai=num(gradeAI(k))
+ return `<div class="resultItem">
+  <button class="candidate${place?' alsoRank':''}" data-a="awardExpand" data-k="${k}" aria-expanded="false" aria-controls="read-${k}">
+   ${place}${alt(x)}
+   <span class="rankName"><small>${k} · ${safe(titleName(x))}</small><b>${safe(x.title)}</b>${!approved(x)?'<small class="rankReason pending">参评资格待核</small>':''}</span>
+   <strong aria-label="人工均分 ${num(x.avg)}，AI ${ai}">${num(x.avg)}<small>AI ${ai}</small></strong>
+   <span class="rowToggle"><span>展开</span>${downIcon}</span>
+  </button>
+  <div hidden class="resultRead" id="read-${k}" data-info="${safe(info)}"></div>
+ </div>`
+}
+function fillResult(b,open){
+ const k=b.dataset.k,panel=$('#read-'+k)
+ b.setAttribute('aria-expanded',String(open))
+ b.querySelector('.rowToggle span').textContent=open?'收起':'展开'
+ panel.hidden=!open
+ if(!open){panel.replaceChildren();return}
+ const m=teamTableModel(),w=m.works.find(w=>w.x.code===k)
+ if(!w)return
+ panel.innerHTML=`<div class="resultInfo"><b>${safe(panel.dataset.info)}</b><button data-a="decide" data-k="${k}">核对与拟奖 →</button></div>
+ ${teamTableParts(w,m)}
+ <button class="foldBack" data-a="awardExpand" data-k="${k}">收起这件作品 ↑</button>`
+}
+function expandAward(k,from){
+ const b=$('.candidate[data-k="'+k+'"]')
+ if(!b)return
+ const prior=$('.candidate[aria-expanded=true]'),open=b!==prior
+ const wrap=$('.awardPage'),top=b.getBoundingClientRect().top
+ if(prior)fillResult(prior,false)
+ awardOpen=open?k:''
+ if(open)fillResult(b,true)
+ const bounds=wrap.getBoundingClientRect(),edge=bounds.top+$('#awardJumps').offsetHeight
+ const target=open||top<edge||top>bounds.bottom-b.offsetHeight?edge+4:top
+ wrap.scrollTop+=b.getBoundingClientRect().top-target
+ if(from!==b)b.focus({preventScroll:true})
+}
+function paintPrizes(){
+ const groups=$$('.recGroup')
+ for(const g of groups){
+  const closed=foldedPrizes.has(g.dataset.prize)
+  g.querySelector('.prizeRows').hidden=closed
+  g.querySelector('button').setAttribute('aria-expanded',String(!closed))
  }
+ const all=$('[data-a=foldPrizes]')
+ if(all)all.textContent=groups.some(g=>!foldedPrizes.has(g.dataset.prize))?'全部收起':'全部展开'
+}
+function foldAwards(prize){
+ const targets=$$('.recGroup').filter(g=>!prize||g.dataset.prize===prize)
+ const close=targets.some(g=>!foldedPrizes.has(g.dataset.prize))
+ for(const g of targets){
+  if(close){
+   foldedPrizes.add(g.dataset.prize)
+   const b=g.querySelector('.candidate[aria-expanded=true]')
+   if(b){fillResult(b,false);awardOpen=''}
+  }else foldedPrizes.delete(g.dataset.prize)
+ }
+ paintPrizes()
+}
+function paintAwardSection(){
+ const bar=$('#awardJumps'),draft=$('#awardDraft')
+ if(!bar){if(draft)draft.hidden=false;return}
+ if(openRest){openRest=false;awardSection='awardOthers'}
+ for(const b of bar.children){
+  const current=b.dataset.k===awardSection
+  b.setAttribute('aria-pressed',String(current))
+  $('#'+b.dataset.k).hidden=!current
+ }
+ paintPrizes()
+ const row=awardOpen&&$('.candidate[data-k="'+awardOpen+'"]')
+ if(row&&!row.closest('[hidden]')&&row.getAttribute('aria-expanded')!=='true')fillResult(row,true)
+}
+function jumpAwards(key){
+ const b=$('.candidate[aria-expanded=true]')
+ if(b)fillResult(b,false)
+ awardOpen='';awardSection=key
+ paintAwardSection()
+ $('.awardPage').scrollTop=0
+ $('#awardJumps [aria-pressed=true]')?.focus({preventScroll:true})
 }
 
 function shortList(){
  const items=awards(),n=Object.keys(state.awards).length
  return `<div class="summary awardPage"><h2>圣诞分奖 <small>共 ${workCodes.length} 件 · 三期合计 16 名</small></h2>
+ <details class="prizeNotes"><summary>奖品与分配说明 ${downIcon}</summary>
  <div class="slots">${items.map(({label,max,owner,items})=>`<div><b>${label}</b><strong>${max} 名<span>已拟选 ${items.length}</span></strong><small>${owner==='no'?'尚未拥有糯宝':'已有糯宝'}</small></div>`).join('')}</div>
  <p class="fine">官帖　<a target="_blank" rel="noopener noreferrer" href="https://community.pophie.com/t/786/1">故事 ↗</a>　<a target="_blank" rel="noopener noreferrer" href="https://community.pophie.com/t/798/1">穿搭 ↗</a>　<a target="_blank" rel="noopener noreferrer" href="https://community.pophie.com/t/807/1">来信 ↗</a></p>
+ <p class="fine">每位作者优先推荐一件。按奖项和持有情况分配，同分时参考 AI 初评。</p></details>
  <div id="suggestArea">${suggestView()}</div>
- <section class="draftBlock"><h3 id="awardDraft">本机拟奖名单 <small>${n} / 16</small></h3>
+ <section class="draftBlock" id="awardDraft"><h3>本机拟奖名单 <small>${n} / 16</small></h3>
  <p class="fine">只显示你在这台设备上手动提名的作品，每位作者限一份。</p>
  <div class="rankbar"><button data-a="rank">从排名中选人</button><button data-a="list">导出拟奖表</button><button class="primary" data-a="preview" ${n!==16?'disabled':''}>预览公布稿</button></div>
  ${items.map(({label,max,items})=>`<section class="prize"><h3>${label} <small>${items.length} / ${max}</small></h3>
@@ -3400,10 +3570,10 @@ function render(){
  if(page==='work')track()
  if(page==='awards'){
   const wrap=$('.summary')
-  wrap.onscroll=markAwardSection
+  paintAwardSection()
   if(awardReturn&&$('#awardJumps')){
    wrap.scrollTop=awardReturn.top
-   const row=$('.candidate[data-k="'+awardReturn.key+'"]')
+   const row=awardSection==='awardDraft'?$('#awardDraft [data-a=decide][data-k="'+awardReturn.key+'"]'):$('.candidate[data-k="'+awardReturn.key+'"]')
    if(row){
     const r=row.getBoundingClientRect(),area=wrap.getBoundingClientRect()
     if(r.top<area.top+$('#awardJumps').offsetHeight||r.bottom>area.bottom)row.scrollIntoView({block:'center'})
@@ -3411,7 +3581,6 @@ function render(){
    }
   }
   awardReturn=null
-  markAwardSection()
  }
  refreshFinish()
  box.scrollTop=0
@@ -3493,6 +3662,8 @@ async function act(a,k,b){
  if(a==='exit'){box.close();return}
  if(a==='team'){if(page==='ai')rememberAI();page='team';render();teamFetch(true);return}
  if(a==='awardJump'){jumpAwards(k);return}
+ if(a==='awardExpand'){expandAward(k,b);return}
+ if(a==='foldPrizes'){foldAwards(k);return}
  if(a==='teamRefresh'){await teamFetch(true);return}
  if(a==='teamInvite'){await teamCopy();return}
  if(a.startsWith('teamTable'))return teamAction(a,k,b)
@@ -3502,7 +3673,7 @@ async function act(a,k,b){
  if(a==='invite'){$('#invite').click();return}
  if(a.startsWith('ai')){await aiAction(a,k,b);return}
  if(!who)return
- if(a==='switch'){await save;target='login';page='login';who='';newName=explicit=term=theme=filter='';await remember('');render();return}
+ if(a==='switch'){awardReturn=null;awardSection='awardChosen';awardOpen='';foldedPrizes.clear();await save;target='login';page='login';who='';newName=explicit=term=theme=filter='';await remember('');render();return}
  if(a==='sameID'){$('#confirmID').innerHTML=`<button type="button" class="primary" data-a="joinID" data-k="${safe(k)}">确认是同一人，保留 ${safe(who)}</button>`;return}
  if(a==='joinID'){await joinID(k);return}
  if(a==='tools'){$('#tools').hidden=!$('#tools').hidden;return}
@@ -3511,7 +3682,7 @@ async function act(a,k,b){
  if(a==='csv'||a==='list'){csv(a==='list');return}
  if(a==='copy'){try{await navigator.clipboard.writeText($('#announce').value);say('已复制，尚未发布。')}catch{$('#announce').select()}return}
  if(['work','rank','awards','preview'].includes(a)){if(page==='ai')rememberAI();page=a;if(a==='work'&&!code){theme=filter=term='';code='A01'}render();return}
- if(page==='awards'&&a==='decide')awardReturn={key:k,top:$('.summary').scrollTop}
+ if(page==='awards'&&(a==='decide'||a==='rWork'))awardReturn={key:k,top:$('.summary').scrollTop}
  if(a==='reset'||a==='rWork'||a==='decide'){theme=filter=term='';code=k||'A01';page='work';render();if(a==='decide')openDecide();return}
  if(a==='piece'||a==='next'||a==='prev'){
  const items=subset();let i=items.findIndex(x=>x.code===code)
