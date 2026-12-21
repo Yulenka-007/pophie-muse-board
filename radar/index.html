@@ -801,6 +801,82 @@ aside input::placeholder,.resultTools input::placeholder{color:#75849a}
 }
 @container page (max-width:655px){.seePosters{bottom:auto;right:11px;top:calc(49cqw - 49px);padding:7px 10px}}
 @container page (max-width:340px){.festLine{font-size:10.5px;letter-spacing:-.02em;gap:6px}.livePill{flex:none;padding:4px 8px;font-size:11px}.featureCopy{padding-inline:14px}}
+/* Christmas reading view */
+.winterActions a.pickEntry{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:10px;border:1px solid #e8d4cd;padding:8px 12px;color:#8a3039;font-weight:650;font-size:13px;background:#fffaf6;line-height:1.5}
+.winterAccess .winterActions{max-width:620px}
+a.pickEntry:hover{background:#ffefeb;color:#72212e}
+.picksPage{--wine:#873139;--forest:#163f38;--linePick:#e4e6df;max-width:1080px;margin:0 auto;color:#263936}
+.picksPage [hidden]{display:none!important}
+.picksPage button{cursor:pointer;line-height:1.5}
+.picksPage button:focus-visible,.picksPage a:focus-visible{outline:3px solid #ba6a42;outline-offset:3px}
+.picksKicker{display:flex;gap:7px;align-items:center;font-size:11px;letter-spacing:1.7px;font-weight:650;color:var(--wine)}
+.picksKicker svg{width:17px;height:17px}
+.picksTop{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;margin:8px 0 23px}
+.picksPage h1,.picksPage h2{color:var(--forest);font-family:"Songti SC","STSong","Source Han Serif SC",serif;font-weight:700;letter-spacing:.015em;text-wrap:balance}
+.picksPage h1{font-size:clamp(28px,4cqw,42px);line-height:1.26;margin:10px 0 8px}
+.picksTop p,.picksGate p{font-size:14px;color:#596c67;margin:0}
+.picksPage .picksCopy{border:0;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#174d41;color:white;border-radius:11px;padding:12px 16px;font-weight:600;white-space:nowrap;box-shadow:0 2px 6px #11382e12}
+.picksPage .picksCopy:hover{background:#103b33}
+.picksNav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:23px}
+.picksNav button{display:flex;gap:10px;align-items:center;padding:8px;background:white;text-align:left;border:1px solid var(--linePick);border-radius:13px}
+.picksNav button:hover{border-color:#a1b8ae;box-shadow:0 3px 12px #163f380d}
+.picksNav img{width:clamp(40px,5.2cqw,56px);aspect-ratio:1;object-fit:cover;border-radius:8px;display:block}
+.picksNav b,.picksNav small{display:block;color:var(--forest);line-height:1.5}
+.picksNav b{font-size:14px;white-space:nowrap}.picksNav small{font-size:11px;color:#687874;margin-bottom:2px}
+.picksCard{border:1px solid var(--linePick);background:white;box-shadow:0 3px 9px #1a3e3405;border-radius:21px;padding:clamp(20px,2.7cqw,30px);margin-bottom:20px;scroll-margin-top:78px;display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,1fr);grid-template-areas:"photo by" "photo title" "photo story" "photo foot" "more more";grid-template-rows:auto auto 1fr auto auto;gap:0 clamp(22px,3.3cqw,40px);outline:none}
+.picksBy{grid-area:by;display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;color:#425853;font-size:13px}
+.picksBy b{font-weight:600;color:var(--wine);display:inline-flex;align-items:center;gap:5px;font-size:12px;background:#fbefeb;padding:4px 8px;border-radius:6px}
+.picksBy svg,.picksFoot svg,.picksPage .picksCopy svg{height:16px;width:16px;flex-shrink:0}
+.picksBy small{font-size:12px;color:#64726e}
+.picksCard h2{grid-area:title;font-size:clamp(23px,2.75cqw,30px);line-height:1.35;margin:13px 0 15px}
+.picksStory{grid-area:story}
+.picksStory blockquote{margin:0 0 14px;padding:0 0 0 14px;border-left:2px solid #b68364;line-height:1.65;font-size:clamp(17px,1.85cqw,20px);color:var(--wine);font-family:"Songti SC",STSong,serif;font-weight:600;text-indent:-.5em}
+.picksStory p,.picksMore p{color:#394e49;font-size:16px;line-height:1.81;margin:0 0 9px;text-wrap:pretty}
+.picksMore{grid-area:more;border-top:1px solid var(--linePick);margin-top:20px;padding:5px 0;display:grid;grid-template-columns:1fr 1fr;gap:0 28px}
+.picksMore h3{margin:17px 0 10px;line-height:1.5;font-size:14px;grid-row:1;color:#1e5747}
+.picksMore p{white-space:pre-wrap;min-width:0;font-size:15px}
+.picksFoot,.picksEnd{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.picksFoot{grid-area:foot;border-top:1px solid var(--linePick);margin-top:10px;padding-top:12px}
+.picksFoot button,.picksFoot a,.picksEnd a,.picksEnd button,.picksGate a{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:#16604d;font-weight:600;border:0;padding:5px 0;background:none}
+.picksFoot a,.picksGate a{text-decoration:underline;text-underline-offset:4px}.picksFoot button[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+.picksCard figure{grid-area:photo;margin:0;align-self:center;min-width:0}
+.picksPhotos{display:grid;gap:6px}.pics2{grid-template-columns:1.77fr 1fr}.pics3{grid-template-columns:1fr 1fr}.pics3 button:first-child{grid-column:1/-1}
+.picksPhotos .picksPhoto{position:relative;display:grid;place-items:center;overflow:hidden;padding:0;min-width:0;border:0;background:#f5f3ed;border-radius:10px}
+.picksPhoto img{display:block;width:100%;height:auto;object-fit:contain}
+.picksPhoto svg{width:26px;height:26px;position:absolute;bottom:7px;right:7px;padding:5px;color:white;border-radius:50%;background:#10241fa1}
+.pics3 button:not(:first-child) img{height:100%;aspect-ratio:1.08;object-fit:contain}
+.picksCard figcaption{font-size:12px;line-height:1.5;color:#68736f;margin-top:8px}
+.picksFilm{background:#142724;position:relative;overflow:hidden;border-radius:13px;width:100%;aspect-ratio:848/394}
+.picksFilm button,.picksFilm img,.picksFilm video{width:100%;height:100%;display:block;object-fit:contain;border:0;background:none;padding:0}
+.picksFilm button span{position:absolute;bottom:13px;left:13px;background:#12211ef0;border:1px solid #ffffff47;color:#fff;display:flex;align-items:center;gap:5px;font-size:13px;padding:8px 13px 8px 9px;border-radius:70px}
+.picksFilm button:hover span{background:#195344}.picksFilm button:disabled{cursor:progress}.picksFilm svg{width:18px;height:18px}
+.picksTall .picksFilm{aspect-ratio:9/16;max-width:243px;margin:auto}
+.picksTall figure{text-align:center;background:#f8f3eb;border-radius:13px;padding:14px}
+.picksTall .picksStory{align-self:center}
+.picksState,.picksGate{background:#fff;text-align:center;border-radius:20px;border:1px solid var(--linePick);max-width:600px;padding:clamp(20px,5cqw,56px);margin:7vh auto 0}
+.picksGate .picksKicker{justify-content:center}.picksGate form{display:flex;gap:8px;margin:22px auto 16px}.picksGate input{flex:1;min-width:0}
+@container page (max-width:900px){
+ .picksNav button{flex-direction:column;text-align:center;gap:6px}.picksNav small{display:none}.picksNav img{width:48px}
+}
+@container page (max-width:760px){
+ .picksPage{max-width:575px}
+ .picksCard{grid-template-columns:100%;grid-template-rows:auto;grid-template-areas:"by" "title" "photo" "story" "foot" "more";padding:18px;border-radius:17px}
+ .picksCard figure{margin-bottom:18px}.picksTall .picksFilm{max-width:200px}.picksTall figure{padding:10px}
+ .picksNav{gap:6px}.picksNav button{border:0;background:none;padding:0}.picksNav img{width:min(100%,72px);border-radius:11px}
+ .picksMore{display:block}.picksCard h2{margin:10px 0 13px}
+ .picksTop{position:relative;margin:0 0 18px}.picksTop .picksCopy{font-size:12px;position:absolute;right:0;top:31px;padding:8px 10px}
+ .picksTop p{font-size:13px}.picksTop h1{margin-top:15px;font-size:clamp(22px,7cqw,32px)}
+ .picksNav b{font-size:clamp(10px,3.05cqw,13px)}
+}
+@container page (max-width:363px){
+ .picksTop .picksCopy{position:static}.picksCard{padding:14px}.picksStory p{font-size:15px}
+ .picksNav b{white-space:normal;line-height:1.3}.picksNav{align-items:start}
+ .picksFoot button,.picksFoot a{font-size:12px}.picksFoot{gap:4px}
+}
+.toast.picksToast{transform:translateX(-50%);white-space:nowrap;max-width:95vw;padding:10px 18px;font-size:13px}
+@container page (min-width:315px) and (max-width:363px){
+ .picksTop .picksCopy{position:absolute;top:31px;font-size:12px;padding:8px 9px}
+}
 
 </style><div class="shade"></div><aside><div class="brand"><a href="#directory" aria-label="pophie 工作总览"><img src="data:image/png;base64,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" alt="pophie"></a><b>活动档案</b><button class="quiet right" id="shut" aria-label="收起目录"></button></div><label class="search"><input aria-label="搜索目录" type="search" placeholder="搜索目录" id="find"></label><nav aria-label="活动目录"></nav><div class="foot">资料更新于 2026 年 12 月 14 日</div></aside>
 <div class="bar"></div><div class="wrap"></div><dialog><div class="row"><b></b><button class="quiet right">关闭</button></div><img alt="预览"></dialog></template>
@@ -1174,6 +1250,7 @@ q('#resetAll').onclick=()=>{if(x&&ep>=0)history.replaceState(null,'',h=base);ep=
 q('.export').onclick=()=>{const cell=v=>{let z=String(v??'');return '"'+(/^[=+@-]/.test(z)?"'":'')+z.replaceAll('"','""')+'"'},sheet=[['活动','资料日期','类别','标题',design?'英文名称':'内容',design?'评论票数':'状态或数量','来源或节点','补充说明',...(x?['作者标识']:[]),'日期','初评','阅读建议','互动明细','授权状态','授权范围','链接'],...visible.map(r=>[c.name,c.date,...r.slice(0,5),r[6],...(x?[r[7]]:[]),r[9].date,r[9].score,r[9].reason,(r[9].metrics||[]).map(z=>z.join(' ')).join(' / '),states[permission(r[9].id)?.state]?.[0]||'',permission(r[9].id)?.scope||'',(x&&reviewData?reviewRow(r[9].id).links:r[5]).map(v=>v[1]).join(' ')])];const a=document.createElement('a');a.download=c.name+'-'+(chapters[ep]||'全部')+'-'+c.date+'.csv';a.href=URL.createObjectURL(new Blob(['\uFEFF'+sheet.map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)}
 draw()}
 function show(){
+winterPicks.beforeNavigation()
 if(modal.open)modal.close();images=[];
 h=location.hash||home;const jump=h.startsWith('#sa-');if(jump||h==='#pophie-story')h='#history/story'
 active=cats.find(c=>h===to(c)||c===cats[0]&&ids.some((_,i)=>h===issue(i)));ep=ids.findIndex((_,i)=>h===issue(i))
@@ -1249,7 +1326,7 @@ function reportStrip(){
  const ok=!!reviewData
  return `<section class="holidayUpdate winterAccess"><div class="winterIntro"><b>圣诞评选</b><span>12 月 17 日已截止　·　62 件候选　·　34 个署名组</span>
  <small>${ok?Object.values(reviewData.rows).filter(x=>x.photos?.length).length+' 件有图，含 '+Object.values(reviewData.rows).reduce((n,x)=>n+(x.photos?.length||0),0)+' 张配图及视频封面。另有 '+Object.values(reviewData.rows).reduce((n,x)=>n+(x.movieIds?.length||(x.clip?1:0)),0)+' 段视频可直接播放，'+Object.values(reviewData.rows).filter(x=>x.outsideClip).length+' 件需到原站观看。':reviewState==='loading'?'正在载入投稿配图…':reviewState==='error'?'未能加载图册，请检查网络或使用完整内部链接。':'投稿配图仅向团队开放。首次使用请打开内部链接。'}</small></div>
- <div class="winterActions">${ok&&reviewData.critic?'<button data-winter="ai">AI 初评 · 62 件</button>':''}<button data-winter="login">${icon('trophy')}${ok?'进入评分':'看图与评分'}</button>${ok?'<button data-winter="team">评分看板</button><button data-winter="awards">拟奖名单</button>':'<button data-winter="team">评分看板</button><button data-winter="help">打开内部图册</button>'}</div>
+ <div class="winterActions"><a class="pickEntry" href="${winterPicks.route}">${icon("book")} 精选 5 件</a>${ok&&reviewData.critic?'<button data-winter="ai">AI 初评 · 62 件</button>':''}<button data-winter="login">${icon('trophy')}${ok?'进入评分':'看图与评分'}</button>${ok?'<button data-winter="team">评分看板</button><button data-winter="awards">拟奖名单</button>':'<button data-winter="team">评分看板</button><button data-winter="help">打开内部图册</button>'}</div>
  <details><summary>收录口径与评选工具</summary><p>12 月 18 日按北京时间核对。社区截至 10:48，Discord 10:57，YouTube 11:17，其他渠道 11:18 前。86 条出处按同一作品合并，含 4 件待核。另有 1 件迟交、3 件早期视频单列。所有人都可参评，持有情况只用于分奖。</p>${ok?'<button data-judging>旧版初审表</button> <button data-teamlock>退出并忘记此设备</button>':''}</details></section>`
 }
 function refreshWinter(){
@@ -3134,10 +3211,177 @@ return {open,forget:()=>remember('')}
 })()
 
 
+// A separate invitation reads only this selection. It never authenticates as a judge.
+const winterPicks=(()=>{
+ const route=base+'/picks', cfg={"file":"winter-db82960b607ab8.bin","wrapped":"VE5IfBe6WmhRPwx16BwpDr6c1061EKwCUcZOm-2g7hczBX_I3uWswY0toFKxyIp4jZKZKpzx2shHytAJ"}, session='radar-christmas-2026-picks-only'
+ let entrance='', cleanup, pass=''
+ const password=s=>s.match(/(?:^|~)([\w-]{43})$/)?.[1]||''
+ const remember=key=>{try{if(key)sessionStorage.setItem(session,key);else sessionStorage.removeItem(session)}catch{}}
+ function beforeNavigation(){
+   if(cleanup){cleanup();cleanup=null}
+   if(location.hash.startsWith(route+'~')){
+     entrance=password(location.hash)
+     history.replaceState(null,'',route)
+   }
+ }
+ const invitation=()=> 'https://yulenka-007.github.io/pophie-muse-board/radar/?v='+cfg.file.slice(7,19)+route+'~'+pass
+ async function share(){
+   if(!pass)return
+   const url=invitation()
+   try{
+     await navigator.clipboard.writeText(url)
+     const pop=document.createElement('div');pop.className='toast picksToast';pop.setAttribute('role','status')
+     pop.textContent='已复制 5 份精选的只读链接';root.append(pop);setTimeout(()=>pop.remove(),2200)
+   }catch{window.prompt('复制只读链接，仅限团队内部',url)}
+ }
+ const n=i=>String(i+1).padStart(2,'0')
+ function page(){
+   document.title='圣诞投稿选读 · 糯宝活动知识库'
+   bar('投稿选读',[base,'圣诞陪伴'])
+   q('.share').hidden=true
+   wrap.innerHTML='<div class="picksPage"><div class="picksState" role="status">正在打开圣诞投稿选读…</div></div>'
+   const host=q('.picksPage'),blobs=[],abort=new AbortController()
+   let rows=[],passKey,serial=0
+   function clear(){blobs.splice(0).forEach(url=>URL.revokeObjectURL(url))}
+   cleanup=()=>{
+     serial++;abort.abort()
+     host.querySelectorAll('video').forEach(v=>{v.pause();v.removeAttribute('src');v.load()})
+     clear();pass='';rows=[]
+   }
+   const urlOf=(b,type)=>{const u=URL.createObjectURL(new Blob([b],{type}));blobs.push(u);return u}
+   const ok=()=>host.isConnected&&!abort.signal.aborted
+   const pauseAll=keep=>host.querySelectorAll('video').forEach(other=>{if(other!==keep&&!other.paused)other.pause()})
+   function gate(msg){
+     if(!ok())return
+     host.innerHTML='<div class="picksGate"><div class="picksKicker">'+icon('tree')+'  圣诞陪伴　/　内部选读</div><h1>圣诞投稿选读</h1><p role="status">'+esc(msg)+'</p><form><input type="password" autocomplete="off" required placeholder="粘贴内部只读链接" aria-label="粘贴内部只读链接"><button class="picksCopy" type="submit">打开选读</button></form><a href="'+base+'">回到圣诞陪伴 '+icon('arrow')+'</a></div>'
+     host.querySelector('form').onsubmit=e=>{
+       e.preventDefault()
+       const val=host.querySelector('input').value.trim(),key=password(val)
+       if(!key)return gate('链接不完整，请复制包含末尾邀请码的完整链接。')
+       open(key)
+     }
+   }
+   async function fetchPack(file){
+     const control=new AbortController(),cancel=()=>control.abort()
+     abort.signal.addEventListener('abort',cancel,{once:true})
+     const t=setTimeout(cancel,40000)
+     try{
+       if(!/^winter-[0-9a-f]{14}\.bin$/.test(file))throw Error('file')
+       const r=await fetch('./'+file,{credentials:'omit',referrerPolicy:'no-referrer',signal:control.signal})
+       if(!r.ok)throw Error('network')
+       return await r.arrayBuffer()
+     }finally{clearTimeout(t);abort.signal.removeEventListener('abort',cancel)}
+   }
+   async function open(key){
+     const current=++serial
+     let downloaded=false
+     if(!ok())return
+     host.innerHTML='<div class="picksState" role="status">正在打开圣诞投稿选读…</div>'
+     try{
+       let raw=key
+       if(!raw){
+         let cached=''
+         try{cached=sessionStorage.getItem(session)||''}catch{}
+         if(cached)raw=cached
+         else{
+           if(!reviewSecret)await loadHoliday()
+           if(!ok()||current!==serial)return
+           if(!reviewSecret)return gate('首次查看，请打开同事分享的完整只读链接，或在下方粘贴。无需评分。')
+           const token=await decryptReview('selected-access/v1',parse64(cfg.wrapped))
+           raw=btoa(String.fromCharCode(...new Uint8Array(token))).replaceAll('/','_').replaceAll('+','-').replaceAll('=','')
+         }
+       }
+       if(!ok()||current!==serial)return
+       const keyObj=await cipherKey(parse64(raw))
+       const packed=await fetchPack(cfg.file)
+       downloaded=true
+       const bytes=await decryptReview('selected-works/v1',packed,keyObj)
+       const length=new DataView(bytes).getUint32(0),start=4+length
+       const data=JSON.parse(new TextDecoder().decode(new Uint8Array(bytes,4,length)))
+       if(!ok()||current!==serial)return
+       if(data.length!==5||data.some(x=>!x.photos?.length||!x.url.startsWith('https://')))throw Error('format')
+       rows=data.map(x=>({...x,photos:x.photos.map(([off,len,type])=>urlOf(new Uint8Array(bytes,start+off,len),'image/'+type))}))
+       passKey=keyObj;pass=raw;remember(raw)
+       present()
+     }catch(err){
+       if(!ok()||current!==serial)return
+       clear()
+       if(downloaded){remember('');return gate('无法打开这份选读，请使用完整的精选只读链接。')}
+       host.innerHTML='<div class="picksState" role="status">暂时没载入作品。<button>重新载入</button></div>'
+       host.querySelector('button').onclick=()=>open(key)
+     }
+   }
+   function media(x,i){
+     const add=(url,j)=>'<button type="button" class="picksPhoto" data-view="'+j+'" aria-label="放大'+esc(x.title)+'第'+(j+1)+'张"><img alt="'+esc(j?x.title:x.caption)+'" src="'+url+'">'+icon('zoom')+'</button>'
+     if(!x.movie)return '<div class="picksPhotos pics'+x.photos.length+'">'+x.photos.map(add).join('')+'</div>'
+     return '<div class="picksFilm"><button type="button" data-film aria-label="播放'+esc(x.title)+'"><img alt="'+esc(x.caption)+'" src="'+x.photos[0]+'"><span><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M7 4v16l13-8Z"/></svg><strong>播放 '+x.movie.duration+'</strong></span></button></div>'
+   }
+   function article(x,i){
+     const name=x.partial?'节选':''
+     return '<article class="picksCard '+(x.movie&&x.lang==='ja'?'picksTall':'')+'" data-pick="'+i+'" tabindex="-1">'+
+       '<div class="picksBy"><b>'+icon(({故事:'book',穿搭:'tee',来信:'mail'})[x.kind])+' '+esc(x.kind)+'　'+esc(x.code)+'</b><span>'+esc(x.author)+'</span><small>'+esc(x.platform)+'</small></div>'+
+       '<h2>'+esc(x.title)+'</h2>'+
+       '<figure>'+media(x,i)+'<figcaption>'+esc(x.caption)+'</figcaption></figure>'+
+       '<div class="picksStory"><blockquote>'+esc(x.quote)+'</blockquote><p>'+esc(x.body)+'</p><p>'+esc(x.closing)+'</p></div>'+
+       '<div class="picksFoot"><button type="button" data-text aria-expanded="false" aria-controls="picksMore'+i+'">'+icon('book')+' 中文译文与原文'+name+icon('down')+'</button>'+link(x.url,'查看原帖')+'</div>'+
+       '<div id="picksMore'+i+'" class="picksMore" hidden><h3>中文译文'+name+'</h3><p>'+esc(x.zh)+'</p><h3>投稿原文'+name+'</h3><p lang="'+(x.lang==='ja'?'ja':'en')+'">'+esc(x.text)+'</p></div></article>'
+   }
+   function present(){
+     const shareBtn=q('.share')
+     shareBtn.hidden=false;shareBtn.onclick=share;shareBtn.title='复制内部只读链接';shareBtn.setAttribute('aria-label',shareBtn.title)
+     host.innerHTML='<div class="picksTop"><div><div class="picksKicker">'+icon('tree')+' CHRISTMAS WITH POPHIE　/　2026</div><h1>圣诞投稿选读</h1><p>从 '+fullSet.length+' 件投稿中选出 5 件　·　内部预览，尚未定奖</p></div><button type="button" data-copy-picks class="picksCopy">'+icon('copy')+' 复制只读链接</button></div>'+
+       '<div class="picksNav" role="group" aria-label="跳转到作品">'+rows.map((x,i)=>'<button data-hop="'+i+'"><img alt="" src="'+x.photos[0]+'"><span><small>'+n(i)+'　'+esc(x.kind)+'</small><b>'+esc(x.short)+'</b></span></button>').join('')+'</div>'+
+       rows.map(article).join('')+
+       '<div class="picksEnd"><a href="'+base+'">← 圣诞陪伴</a><button type="button" data-top>回到顶部 ↑</button></div>'
+   }
+   async function film(button,x){
+     if(button.disabled)return
+     pauseAll()
+     const el=button.parentElement,title=button.querySelector('strong')
+     title.textContent='加载视频…';button.disabled=true
+     let v
+     function failed(){
+       if(!ok())return
+       if(v){v.onerror=null;v.remove()}
+       title.textContent='重试播放';button.disabled=false;button.hidden=false
+     }
+     try{
+       const bytes=await decryptReview('selected-film/'+x.code,await fetchPack(x.movie.file),passKey)
+       if(!ok())return
+       v=document.createElement('video');v.playsInline=true;v.controls=true;v.poster=x.photos[0]
+       v.setAttribute('aria-label',x.title);v.onerror=failed;v.onplay=()=>pauseAll(v)
+       button.hidden=true;el.append(v);v.src=urlOf(bytes,'video/mp4')
+       try{await v.play()}catch(err){if(!v.error&&ok())v.controls=true;else failed()}
+     }catch{failed()}
+   }
+   host.addEventListener('click',e=>{
+     const b=e.target.closest('button');if(!b)return
+     if(b.hasAttribute('data-copy-picks'))return share()
+     if(b.hasAttribute('data-top'))return window.scrollTo(0,0)
+     if(b.hasAttribute('data-hop')){
+       pauseAll()
+       const card=host.querySelector('[data-pick="'+b.dataset.hop+'"]')
+       card.focus({preventScroll:true});card.scrollIntoView({block:'start'});return
+     }
+     const card=b.closest('[data-pick]');if(!card)return
+     const item=rows[Number(card.dataset.pick)]
+     if(b.hasAttribute('data-text')){
+       const body=card.querySelector('.picksMore')
+       body.hidden=!body.hidden;b.setAttribute('aria-expanded',String(!body.hidden))
+     }else if(b.hasAttribute('data-view')){
+       const i=Number(b.dataset.view);pauseAll();showZoom(item.photos[i],item.title,item.photos,i)
+     }else if(b.hasAttribute('data-film'))film(b,item)
+   })
+   const key=entrance;entrance='';open(key)
+ }
+ root.addEventListener('click',ev=>{if(ev.target.closest('[data-teamlock]'))remember('')})
+ return {route,beforeNavigation,page}
+})()
+
 
 const {stages,christmas,days:openDays,weeks:openWeeks,logs:openLogs}=BOARD
 const resultFor=id=>stages.find(s=>s.id===id),ct=id=>cats.find(c=>c.id===id)
-const statsHash='#social',wh='#weekly',dh='#daily',rh='#results',isBoard=()=>/^#(social|weekly|daily|results)(\/|$)/.test(h)
+const statsHash='#social',wh='#weekly',dh='#daily',rh='#results',isBoard=()=>h===winterPicks.route||/^#(social|weekly|daily|results)(\/|$)/.test(h)
 const statPages=[['social','社媒数据','chart'],['weekly','周报','news'],['daily','日报与巡查','calendar'],['results','阶段成绩','trophy']]
 const fmt=v=>v==null?'—':typeof v==='number'?v.toLocaleString('en-US'):esc(v)
 const md=d=>d?.slice(5).replace('-','.')||'',range=(a,b)=>a===b?md(b):md(a)+' – '+md(b)
@@ -3160,7 +3404,7 @@ const manageReport=()=>sourceMode?'<small>内审版</small>':`${reports?.asOf&&r
 function archiveMenu(){
  const term=q('#find').value.trim().toLowerCase(),match=s=>s.toLowerCase().includes(term)
  const main=statPages.filter(([k,n])=>match(n+k+'数据进展')).map(([k,n,i])=>line('#'+k,n,i,k==='weekly'?weeks().length:k==='daily'?logs().length:'')).join('')
- const pinned=[cats[0],hall,stories],pin=pinned.filter(c=>match(c.name+c.id+(c===cats[0]?' christmas 故事 穿搭 ootd 来信':''))).map(c=>line(to(c),c.name,types[cats.indexOf(c)],c===hall?'9 组':c===stories?'25 组':cats[0].records.length+' 条')).join('')
+ const pinned=[cats[0],hall,stories],pin=pinned.filter(c=>match(c.name+c.id+(c===cats[0]?' christmas 故事 穿搭 ootd 来信 圣诞投稿选读 精选':''))).map(c=>line(to(c),c.name,types[cats.indexOf(c)],c===hall?'9 组':c===stories?'25 组':cats[0].records.length+' 条')+(c===cats[0]?'<div class="sub">'+line(winterPicks.route,'圣诞投稿选读','book','5 件')+'</div>':'')).join('')
  const navGroup=(n,id,label,iconName,data)=>{
   const l=data.filter(x=>match(x[1]+x[0]+label))
   if(!l.length&&!match(label))return ''
@@ -3197,7 +3441,7 @@ function dashboard(){
  ${heading('trend',range(rangeData().at(-7).date,rangeData().at(-1).date),statsHash,'查看数据')}${overviewNumbers()}
  <div class="overviewSplit homeSplit"><div>${heading('news','最近报告',wh,'全部周报')}<div class="slab reportroll">${[top,latest,weeks()[1]].map((r,i)=>r?`<a href="${i===0?dh:wh}/${endKey(r)}"><span class="calendarDot">${md(r.end)}</span><span><small>${i?(r.reportKind==='catchup'?'周报补录':'周报'):r.title.split(' · ')[0]}</small><b>${esc(r.title.split(' · ').at(-1))}</b></span>${icon('next')}</a>`:'').join('')}</div></div>
  <div>${heading('trophy','阶段成绩',rh,'查看进展')}<div class="slab reportroll">${[['jpstories','日本用户故事','3 篇故事 · 8 个渠道 · 33 条发布'],['design','圣诞毛绒创意','53 款设计 · 120 次评论选择'],['kickstarter','Kickstarter','1,100 位支持者 · 达成 3,480%']].map(([k,t,b],i)=>`<a href="#results/${k}"><i class="smallMark">${chapterArt(k)}</i><span><b>${t}</b><small>${b}</small></span>${icon('next')}</a>`).join('')}</div></div></div>
- <div class="overviewSplit"><div>${heading('trophy','圣诞精选',base,'初评详情')}<div class="slab">${minis()}</div></div><div>${heading('layers','产品更新',up,'全部 '+relData.length)}<div class="slab recent">${recent.map(o=>miniRelease(o)).join('')}</div></div></div>`
+ <div class="overviewSplit"><div>${heading('trophy','圣诞初评',winterPicks.route,'看 5 件精选')}<div class="slab">${minis()}</div></div><div>${heading('layers','产品更新',up,'全部 '+relData.length)}<div class="slab recent">${recent.map(o=>miniRelease(o)).join('')}</div></div></div>`
 }
 function galleryIndex(){
  const chunks=resultGroups
@@ -3443,7 +3687,7 @@ function focusCampaign(s){
    <div class="festLine"><span class="livePill ${state.stillOpen?'now':''}">${state.tag}</span>${state.note}</div>
    <h2>圣诞陪伴<span class="goldStar" aria-hidden="true">✦</span></h2>
    <div class="festFacts">${[stat[0],stat[1],stat[4]].map(f=>`<span><b>${fmt(f.value)}</b>${esc(f.label)}</span>`).join('')}</div>
-   <div class="festLinks"><button class="winterScore" data-winter="login">${icon("trophy")} 圣诞评分</button><a class="stage festButton" data-index-id="${s.id}" href="${archiveURL(s.id)}">查看进展 ${icon('arrow')}</a><a href="${base}">投稿明细 ${icon('next')}</a></div>
+   <div class="festLinks"><a class="pickEntry" href="${winterPicks.route}">${icon("book")} 投稿选读</a><button class="winterScore" data-winter="login">${icon("trophy")} 圣诞评分</button><a class="stage festButton" data-index-id="${s.id}" href="${archiveURL(s.id)}">查看进展 ${icon('arrow')}</a><a href="${base}">投稿明细 ${icon('next')}</a></div>
   </div>
   <div class="festIssues" aria-label="三期投稿，点击筛选"><span>${chapters.map((t,i)=>`<a href="${issue(i)}" aria-label="${t}，查看 ${count(i)} 条收录"><em class="issueCrop"><img src="${issueImg(i)}" alt=""></em>${viewLabel(t)} <b>${count(i)}</b></a>`).join('')}</span></div>
  </section>${photoShelf(ct(s.id))}`
@@ -3544,6 +3788,7 @@ function stageBody(c){
 }
 const hallSummary=()=>`<div class="twoTracks"><div><small>官方合集 · 10.26</small><h3>8 位作者，9 组作品</h3><p>5 组生活实拍 · 4 组插画与创作</p>${outLink('https://community.pophie.com/t/612/1','查看合集')}</div><div><small>用户自发 · Spooktober</small><h3>629 次浏览，339 个赞</h3><p>全串 93 条发言，含 11 条官方回复</p>${outLink('https://community.pophie.com/t/537/1','查看话题')}</div></div>`
 function board(){
+ if(h===winterPicks.route)return winterPicks.page()
  const sectionName=statPages.find(a=>a[0]===h.slice(1).split('/')[0])?.[1]
  document.title=sectionName+' · 糯宝活动知识库';bar(sectionName)
  if(h.startsWith(statsHash))drawStats()
@@ -3560,7 +3805,7 @@ function rStore(mode,content){
 }
 const rptInput=document.createElement('input');rptInput.type='file';rptInput.hidden=true;rptInput.id='loadInsights';rptInput.accept='.json';root.append(rptInput)
 const validPack=v=>v?.format==='pophie-report-v1'&&Array.isArray(v.days)&&v.days.length>=7&&v.days.every(d=>/^20\d\d-\d\d-\d\d$/.test(d.date)&&Object.entries(d).every(([k,w])=>k==='date'||w==null||Number.isFinite(w)))&&[v.logs,v.weeks].every(list=>Array.isArray(list)&&list.length&&list.every(o=>[o.start,o.end].every(x=>/^20\d\d-\d\d-\d\d$/.test(x))&&(!o.part||Number.isInteger(o.part))&&typeof o.title==='string'&&Array.isArray(o.facts)&&Array.isArray(o.links)))
-const syncReports=()=>{if(h===home||isBoard())show();else tree()}
+const syncReports=()=>{if(h===home||(isBoard()&&h!==winterPicks.route))show();else tree()}
 root.addEventListener('click',async e=>{
  if(e.target.closest('[data-internal]'))rptInput.click()
  if(e.target.closest('[data-erase]')&&confirm('从此浏览器移除内审报告？原文件与投稿原图不会受影响。')){
